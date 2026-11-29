@@ -165,7 +165,7 @@ Tomēr atcelt un iziet?</translation>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="411"/>
         <source>Changed install directory to {install_dir}.</source>
-        <translation>Instalēšanas direktorija nomainīta uz {install_dir}.</translation>
+        <translation>Instalēšanas mape nomainīta uz {install_dir}.</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="460"/>
@@ -195,7 +195,7 @@ Tomēr atcelt un iziet?</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_mainwindow.ui" line="89"/>
         <source>Add Custom Install Directory...</source>
-        <translation>Pievienot pielāgotu instalēšanas direktoriju...</translation>
+        <translation>Pievienot pielāgotu instalēšanas mapi...</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_mainwindow.ui" line="103"/>
@@ -253,7 +253,7 @@ Tomēr atcelt un iziet?</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_custominstalldirectorydialog.ui" line="41"/>
         <source>Directory:</source>
-        <translation>Direktorija:</translation>
+        <translation>Mape:</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_custominstalldirectorydialog.ui" line="51"/>
@@ -263,7 +263,7 @@ Tomēr atcelt un iziet?</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_custominstalldirectorydialog.ui" line="85"/>
         <source>Reset the custom install directory back to default for this launcher</source>
-        <translation>Atiestatīt šī palaidēja pielāgoto instalēšanas direktoriju uz noklusējuma</translation>
+        <translation>Atiestatīt šī palaidēja pielāgoto instalēšanas mapi uz noklusējuma</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_custominstalldirectorydialog.ui" line="88"/>
@@ -374,7 +374,7 @@ Jums ir {APP_VERSION}, bet pieejama ir {newest_version}.</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_aboutdialog.ui" line="145"/>
         <source>Enable advanced mode (show git-builds for compatibility tools etc.)</source>
-        <translation>Iespējot paplašināto režīmu (rādīt saderības rīku git būvējumus utt.)</translation>
+        <translation>Iespējot papildu režīmu (rādīt saderības rīku git būvējumus utt.)</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_aboutdialog.ui" line="157"/>
@@ -458,7 +458,7 @@ Lai saīsni noņemtu, atveriet Steam un izvēlieties &quot;remove non-Steam game
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctinfodialog.ui" line="60"/>
         <source>Install directory:</source>
-        <translation>Instalēšanas direktorija:</translation>
+        <translation>Instalēšanas mape:</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctinfodialog.ui" line="88"/>
@@ -546,12 +546,12 @@ Lai saīsni noņemtu, atveriet Steam un izvēlieties &quot;remove non-Steam game
     <message>
         <location filename="../pupgui2/pupgui2customiddialog.py" line="43"/>
         <source>Custom Install Directory</source>
-        <translation>Pielāgota instalēšanas direktorija</translation>
+        <translation>Pielāgota instalēšanas mape</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2customiddialog.py" line="92"/>
         <source>Select Custom Install Directory — ProtonUp-Qt</source>
-        <translation>Izvēlēties pielāgotu instalēšanas direktoriju — ProtonUp-Qt</translation>
+        <translation>Izvēlēties pielāgotu instalēšanas mapi — ProtonUp-Qt</translation>
     </message>
     <message>
         <source>Save</source>
@@ -887,7 +887,7 @@ Tendence: {trending}</translation>
     <message>
         <location filename="../pupgui2/pupgui2shortcutdialog.py" line="83"/>
         <source>Start Directory</source>
-        <translation>Sākuma direktorija</translation>
+        <translation>Sākuma mape</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2shortcutdialog.py" line="83"/>
