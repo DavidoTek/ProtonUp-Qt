@@ -7,6 +7,7 @@ import requests
 import threading
 import pkgutil
 import binascii
+import struct
 from steam.utils.appcache import parse_appinfo
 
 from PySide6.QtCore import Signal
@@ -239,6 +240,77 @@ def get_steam_acruntime_list(steam_config_folder: str, cached=False) -> list[Bas
     return runtimes
 
 
+
+
+def _iter_steam_appinfo(steam_config_folder: str):
+    """
+    Iterate Steam appinfo records from either the legacy VDF cache or v42 shards.
+    """
+    cache_dir = os.path.realpath(os.path.join(
+        os.path.expanduser(steam_config_folder), '../appcache'
+    ))
+    legacy_file = os.path.join(cache_dir, 'appinfo.vdf')
+
+    if os.path.isfile(legacy_file):
+        with open(legacy_file, 'rb') as appinfo:
+            _, apps = parse_appinfo(appinfo, mapper=dict)
+            yield from apps
+        return
+
+    shard_dir = os.path.join(cache_dir, 'appinfo')
+    shards = sorted(
+        os.path.join(shard_dir, name)
+        for name in os.listdir(shard_dir)
+        if name.startswith('appinfo_') and name.endswith('.vdf')
+    )
+
+    if not shards:
+        raise FileNotFoundError(f'No Steam appinfo cache found in {cache_dir}')
+
+    for shard in shards:
+        with open(shard, 'rb') as appinfo:
+            data = appinfo.read()
+
+        if len(data) < 44:
+            raise ValueError(f'Steam appinfo shard is too short: {shard}')
+
+        magic, _ = struct.unpack_from('<4sI', data, 0)
+        if magic != b'*DV\\x07':
+            raise ValueError(f'Unsupported Steam appinfo format: {shard}')
+
+        offset = 8
+        segments, key_count = struct.unpack_from('<4x4xi4xi4x12x', data, offset)
+        offset += 36
+
+        segment_sizes = []
+        for _ in range(segments):
+            if offset + 16 > len(data):
+                raise ValueError(f'Truncated segment index: {shard}')
+            size, remainder = struct.unpack_from('<4x4xLL', data, offset)
+            segment_sizes.append(size)
+            offset += remainder + 16
+
+        keys = []
+        for _ in range(key_count):
+            end = data.index(b'\\0', offset)
+            keys.append(data[offset:end].decode('utf-8', errors='replace'))
+            offset = end + 1
+
+        for size in segment_sizes:
+            if size < 20 or offset + size > len(data):
+                raise ValueError(f'Invalid app segment size: {shard}')
+
+            offset += 20
+            record = vdf.binary_loads(data[offset:offset + size - 20], key_table=keys)
+            offset += size - 20
+
+            appinfo = record.get('appinfo', {})
+            appid = appinfo.get('appid')
+            if appid is not None:
+                yield {'appid': int(appid), 'data': record}
+
+
+
 def _get_steam_ctool_info(steam_config_folder: str) -> dict[str, dict[str, str]]:
     """
     Returns a dict that maps the compatibility tool appid to tool info (name e.g. 'proton_7' and from_oslist)
@@ -256,9 +328,7 @@ def _get_steam_ctool_info(steam_config_folder: str) -> dict[str, dict[str, str]]
     ctool_map = {}
     compat_tools = {}
     try:
-        with open(appinfo_file, 'rb') as f:
-            header, apps = parse_appinfo(f, mapper=dict)
-            for steam_app in apps:
+        for steam_app in _iter_steam_appinfo(steam_config_folder):
                 if steam_app.get('appid') == 891390:
                     compat_tools = steam_app.get('data').get('appinfo').get('extended').get('compat_tools')
                     break
@@ -284,9 +354,7 @@ def update_steamapp_info(steam_config_folder: str, steamapp_list: list[SteamApp]
     cnt = 0
     try:
         ctool_map: dict[str, dict[str, str]] = _get_steam_ctool_info(steam_config_folder)
-        with open(appinfo_file, 'rb') as f:
-            _, apps = parse_appinfo(f, mapper=dict)
-            for steam_app in apps:
+        for steam_app in _iter_steam_appinfo(steam_config_folder):
                 appid_str = str(steam_app.get('appid'))
                 if a := sapps.get(appid_str):
                     app_appinfo = steam_app.get('data', {}).get('appinfo', {})
