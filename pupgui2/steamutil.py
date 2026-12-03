@@ -275,7 +275,7 @@ def _iter_steam_appinfo(steam_config_folder: str):
             raise ValueError(f'Steam appinfo shard is too short: {shard}')
 
         magic, _ = struct.unpack_from('<4sI', data, 0)
-        if magic != b'*DV\\x07':
+        if magic != b'*DV\x07':
             raise ValueError(f'Unsupported Steam appinfo format: {shard}')
 
         offset = 8
@@ -292,7 +292,7 @@ def _iter_steam_appinfo(steam_config_folder: str):
 
         keys = []
         for _ in range(key_count):
-            end = data.index(b'\\0', offset)
+            end = data.index(b'\0', offset)
             keys.append(data[offset:end].decode('utf-8', errors='replace'))
             offset = end + 1
 
