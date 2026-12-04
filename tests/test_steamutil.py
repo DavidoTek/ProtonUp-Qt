@@ -4,11 +4,65 @@ import os
 
 from pyfakefs.fake_filesystem import FakeFilesystem
 
-from pupgui2.steamutil import calc_shortcut_app_id, is_valid_steam_install
+from pupgui2.steamutil import calc_shortcut_app_id, is_valid_steam_install, _iter_steam_appinfo, update_steamapp_info
 from pupgui2.constants import HOME_DIR, POSSIBLE_INSTALL_LOCATIONS
+from pupgui2.datastructures import SteamApp, RuntimeType, SteamDeckCompatEnum
 
 
 KNOWN_STEAM_INSTALL_LOCATIONS: list[dict[str, str]] = [install_location for install_location in POSSIBLE_INSTALL_LOCATIONS if install_location['launcher'] == 'steam']
+
+# Dummy Steam installations in fixtures/steamutil, each with the same apps (APPINFO_APPS) in a different appinfo cache format
+APPINFO_FIXTURES_DIR: str = os.path.join(os.path.dirname(__file__), 'fixtures', 'steamutil')
+
+APPINFO_FORMATS: list = [
+    pytest.param('appinfo_v39', id = 'v39 (appinfo.vdf)'),
+    pytest.param('appinfo_v40', id = 'v40 (appinfo.vdf, binary VDF SHA-1)'),
+    pytest.param('appinfo_v41', id = 'v41 (appinfo.vdf, key table)'),
+    pytest.param('appinfo_v42', id = 'v42 (appinfo/appinfo_XX.vdf shards)'),
+]
+
+APPINFO_APPS: dict[int, dict] = {
+    480: {'appinfo': {
+        'appid': 480,
+        'common': {
+            'name': 'Spacewar', 'type': 'Game', 'oslist': 'windows,linux', 'ReleaseState': 'released',
+            'name_localized': {'japanese': 'スペースウォー'},
+            'steam_deck_compatibility': {'category': 3, 'configuration': {'recommended_runtime': 'proton-stable'}},
+        },
+        'extended': {
+            'developer': 'Valve',
+            'additional_dependencies': {'0': {'src_os': 'windows', 'dest_os': 'linux', 'appid': 1826330, 'comment': 'EAC runtime'}},
+        },
+    }},
+    558: {'appinfo': {
+        'appid': 558,
+        'common': {'name': 'Spacewar Soundtrack', 'type': 'DLC', 'parent': 480, 'ReleaseState': 'released'},
+        'extended': {'dlcforappid': 480, 'additionalcontentforapps': {'480': 1}},
+    }},
+    739: {'appinfo': {
+        'appid': 739,
+        'common': {'name': 'Spacewar Dedicated Server', 'type': 'Tool', 'oslist': 'windows,linux', 'ReleaseState': 'released'},
+    }},
+    891390: {'appinfo': {
+        'appid': 891390,
+        'common': {'name': 'SteamPlay 2.0 Manifests', 'type': 'Config', 'ReleaseState': 'released'},
+        'extended': {'compat_tools': {
+            'proton_9': {'appid': 2805730, 'display_name': 'Proton 9.0-4', 'from_oslist': 'windows', 'to_oslist': 'linux'},
+        }},
+    }},
+    1391110: {'appinfo': {
+        'appid': 1391110,
+        'common': {'name': 'Steam Linux Runtime 2.0 (soldier)', 'type': 'Tool', 'oslist': 'linux', 'ReleaseState': 'released'},
+    }},
+    1826330: {'appinfo': {
+        'appid': 1826330,
+        'common': {'name': 'Proton EasyAntiCheat Runtime', 'type': 'Tool', 'oslist': 'linux', 'ReleaseState': 'released'},
+    }},
+    2805730: {'appinfo': {
+        'appid': 2805730,
+        'common': {'name': 'Proton 9.0', 'type': 'Tool', 'oslist': 'linux', 'ReleaseState': 'released'},
+    }},
+}
 
 
 @pytest.mark.parametrize(
@@ -142,3 +196,60 @@ def test_is_valid_steam_install_no_vdfs(fs: FakeFilesystem, path: str, should_fo
     result: bool = is_valid_steam_install(path)
 
     assert not result
+
+
+@pytest.mark.parametrize('appinfo_format', APPINFO_FORMATS)
+def test_iter_steam_appinfo(capsys: pytest.CaptureFixture, appinfo_format: str) -> None:
+
+    """
+    Given a Steam installation with an appinfo cache in the format v39, v40, v41 (appinfo.vdf) or v42 (shards),
+    When the apps are read from the appinfo cache,
+    Then it should return every app with its data, without errors.
+    """
+
+    steam_config_folder: str = os.path.join(APPINFO_FIXTURES_DIR, appinfo_format, 'config')
+
+    result: list[dict] = list(_iter_steam_appinfo(steam_config_folder))
+
+    assert {app['appid']: app['data'] for app in result} == APPINFO_APPS
+    assert len(result) == len(APPINFO_APPS)
+    assert capsys.readouterr().out == ''
+
+
+@pytest.mark.parametrize('appinfo_format', APPINFO_FORMATS)
+def test_update_steamapp_info(monkeypatch: pytest.MonkeyPatch, appinfo_format: str) -> None:
+
+    """
+    Given installed Steam apps and an appinfo cache in the format v39, v40, v41 (appinfo.vdf) or v42 (shards),
+    When the app info is updated from the appinfo cache,
+    Then the names, app types, compatibility tool names and anti-cheat runtimes should be set.
+    """
+
+    monkeypatch.setattr('pupgui2.steamutil._cached_steam_ctool_id_map', None)
+
+    steam_config_folder: str = os.path.join(APPINFO_FIXTURES_DIR, appinfo_format, 'config')
+
+    steamapps: list[SteamApp] = []
+    for app_id in [480, 1391110, 1826330, 2805730]:
+        app = SteamApp()
+        app.app_id = app_id
+        app.anticheat_runtimes = { RuntimeType.EAC: False, RuntimeType.BATTLEYE: False }
+        steamapps.append(app)
+
+    result: dict[int, SteamApp] = {app.app_id: app for app in update_steamapp_info(steam_config_folder, steamapps)}
+
+    assert result[480].game_name == 'Spacewar'
+    assert result[480].app_type == 'game'
+    assert result[480].anticheat_runtimes == { RuntimeType.EAC: True, RuntimeType.BATTLEYE: False }
+    assert result[480].get_deck_compat_category() == SteamDeckCompatEnum.VERIFIED
+    assert result[480].get_deck_recommended_tool() == 'proton-stable'
+
+    assert result[1391110].game_name == 'Steam Linux Runtime 2.0 (soldier)'
+    assert result[1391110].app_type == 'runtime'
+
+    assert result[1826330].game_name == 'Proton EasyAntiCheat Runtime'
+    assert result[1826330].app_type == 'acruntime'
+
+    assert result[2805730].game_name == 'Proton 9.0'
+    assert result[2805730].ctool_name == 'proton_9'
+    assert result[2805730].ctool_from_oslist == 'windows'
