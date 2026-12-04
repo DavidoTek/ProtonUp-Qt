@@ -7,6 +7,7 @@ import requests
 import threading
 import pkgutil
 import binascii
+import struct
 from steam.utils.appcache import parse_appinfo
 
 from PySide6.QtCore import Signal
@@ -239,6 +240,61 @@ def get_steam_acruntime_list(steam_config_folder: str, cached=False) -> list[Bas
     return runtimes
 
 
+def _parse_appinfo(fp, mapper=dict):
+    """
+    Wrapper for parse_appinfo that adds support for appinfo v42 shard files (appcache/appinfo/appinfo_XX.vdf)
+    TODO: Remove this function once https://github.com/solsticegamestudios/steam/pull/20 is released
+          and call parse_appinfo in _iter_steam_appinfo instead
+    Format: https://github.com/xPaw/SteamAppInfo
+    Return Type: (dict, Iterator[dict]), the v42 apps only contain 'appid' and 'data'
+    """
+    if fp.read(4) != b'*DV\x07':
+        fp.seek(0)
+        return parse_appinfo(fp, mapper=mapper)
+
+    # Header: magic, universe, shard index, shard count, app count, index size, key count, key table size, data size, index crc, header crc
+    fp.seek(0)
+    magic, universe, _, _, app_count, index_size, key_count, key_table_size, _, _, _ = struct.unpack('<4s10I', fp.read(44))
+
+    # The header is followed by the index, the key table and the data
+    fp.seek(44 + index_size)
+    key_table = [key.decode('utf-8', 'replace') for key in fp.read(key_table_size).split(b'\0')[:key_count]]
+    data_pos = 44 + index_size + key_table_size
+
+    def apps_iter():
+        entry_pos = 44
+        for _ in range(app_count):
+            fp.seek(entry_pos)
+            appid, data_offset, _, summary_size = struct.unpack('<4I', fp.read(16))
+            entry_pos += 16 + summary_size
+
+            fp.seek(data_pos + data_offset + 20)  # skip the SHA-1 of the binary VDF
+            yield {'appid': appid, 'data': vdf.binary_load(fp, mapper=mapper, key_table=key_table)}
+
+    return {'magic': magic, 'universe': universe}, apps_iter()
+
+
+def _iter_steam_appinfo(steam_config_folder: str):
+    """
+    Iterate over the apps in Steam's appinfo cache: appcache/appinfo.vdf, or the appinfo v42 shards in appcache/appinfo/
+    appinfo.vdf is preferred: Steam with shards converts it and deletes it, so if it exists, it is the one Steam uses
+    Return Type: Iterator[dict]
+    """
+    appcache_dir = os.path.realpath(os.path.join(os.path.expanduser(steam_config_folder), '../appcache'))
+    appinfo_files = [os.path.join(appcache_dir, 'appinfo.vdf')]
+    if not os.path.isfile(appinfo_files[0]):
+        shard_dir = os.path.join(appcache_dir, 'appinfo')
+        appinfo_files = [os.path.join(shard_dir, f) for f in sorted(os.listdir(shard_dir)) if f.startswith('appinfo_') and f.endswith('.vdf')]
+
+    for appinfo_file in appinfo_files:
+        try:
+            with open(appinfo_file, 'rb') as f:
+                _, apps = _parse_appinfo(f, mapper=dict)
+                yield from apps
+        except Exception as e:
+            print(f'Error reading {appinfo_file}:', e)
+
+
 def _get_steam_ctool_info(steam_config_folder: str) -> dict[str, dict[str, str]]:
     """
     Returns a dict that maps the compatibility tool appid to tool info (name e.g. 'proton_7' and from_oslist)
@@ -250,18 +306,13 @@ def _get_steam_ctool_info(steam_config_folder: str) -> dict[str, dict[str, str]]
     if _cached_steam_ctool_id_map is not None:
         return _cached_steam_ctool_id_map
 
-    appinfo_file = os.path.join(os.path.expanduser(steam_config_folder), '../appcache/appinfo.vdf')
-    appinfo_file = os.path.realpath(appinfo_file)
-
     ctool_map = {}
     compat_tools = {}
     try:
-        with open(appinfo_file, 'rb') as f:
-            header, apps = parse_appinfo(f, mapper=dict)
-            for steam_app in apps:
-                if steam_app.get('appid') == 891390:
-                    compat_tools = steam_app.get('data').get('appinfo').get('extended').get('compat_tools')
-                    break
+        for steam_app in _iter_steam_appinfo(steam_config_folder):
+            if steam_app.get('appid') == 891390:
+                compat_tools = steam_app.get('data').get('appinfo').get('extended').get('compat_tools')
+                break
     except Exception as e:
         print('Error getting ctool map from appinfo.vdf:', e)
     else:
@@ -277,49 +328,45 @@ def update_steamapp_info(steam_config_folder: str, steamapp_list: list[SteamApp]
     Get Steam game names and information for provided SteamApps
     Return Type: list[SteamApp]
     """
-    appinfo_file = os.path.join(os.path.expanduser(steam_config_folder), '../appcache/appinfo.vdf')
-    appinfo_file = os.path.realpath(appinfo_file)
     sapps: dict[str, SteamApp] = {app.get_app_id_str(): app for app in steamapp_list}
     len_sapps = len(sapps)
     cnt = 0
     try:
         ctool_map: dict[str, dict[str, str]] = _get_steam_ctool_info(steam_config_folder)
-        with open(appinfo_file, 'rb') as f:
-            _, apps = parse_appinfo(f, mapper=dict)
-            for steam_app in apps:
-                appid_str = str(steam_app.get('appid'))
-                if a := sapps.get(appid_str):
-                    app_appinfo = steam_app.get('data', {}).get('appinfo', {})
-                    app_appinfo_common = app_appinfo.get('common', {})
+        for steam_app in _iter_steam_appinfo(steam_config_folder):
+            appid_str = str(steam_app.get('appid'))
+            if a := sapps.get(appid_str):
+                app_appinfo = steam_app.get('data', {}).get('appinfo', {})
+                app_appinfo_common = app_appinfo.get('common', {})
 
-                    # Dictionary of Dictionaries with dependency info, primarily Proton anti-cheat runtimes
-                    # Example: {'0': {'src_os': 'windows', 'dest_os': 'linux', 'appid': 1826330, 'comment': 'EAC runtime'}}
-                    app_additional_dependencies = app_appinfo.get('extended', {}).get('additional_dependencies', {})
+                # Dictionary of Dictionaries with dependency info, primarily Proton anti-cheat runtimes
+                # Example: {'0': {'src_os': 'windows', 'dest_os': 'linux', 'appid': 1826330, 'comment': 'EAC runtime'}}
+                app_additional_dependencies = app_appinfo.get('extended', {}).get('additional_dependencies', {})
 
-                    a.game_name = str(app_appinfo_common.get('name', ''))
-                    a.deck_compatibility = app_appinfo_common.get('steam_deck_compatibility', {})
-                    for dep in app_additional_dependencies.values():
-                        a.anticheat_runtimes[RuntimeType.EAC] = dep.get('appid', -1) == PROTON_EAC_RUNTIME_APPID
-                        a.anticheat_runtimes[RuntimeType.BATTLEYE] = dep.get('appid', -1) == PROTON_BATTLEYE_RUNTIME_APPID
+                a.game_name = str(app_appinfo_common.get('name', ''))
+                a.deck_compatibility = app_appinfo_common.get('steam_deck_compatibility', {})
+                for dep in app_additional_dependencies.values():
+                    a.anticheat_runtimes[RuntimeType.EAC] = dep.get('appid', -1) == PROTON_EAC_RUNTIME_APPID
+                    a.anticheat_runtimes[RuntimeType.BATTLEYE] = dep.get('appid', -1) == PROTON_BATTLEYE_RUNTIME_APPID
 
-                    # Configure app types
-                    if a.app_id in [PROTON_EAC_RUNTIME_APPID, PROTON_BATTLEYE_RUNTIME_APPID]:
-                        a.app_type = 'acruntime'
-                    elif a.app_id in [STEAMLINUXRUNTIME_APPID, STEAMLINUXRUNTIME_SOLDIER_APPID, STEAMLINUXRUNTIME_SNIPER_APPID]:
-                        a.app_type = 'runtime'
-                    elif 'Steamworks' in a.game_name:
-                        a.app_type = 'steamworks'
-                    elif steam_app.get('appid') in ctool_map:
-                        ct = ctool_map.get(steam_app.get('appid'))
-                        a.ctool_name = ct.get('name')
-                        a.ctool_from_oslist = ct.get('from_oslist')
-                    elif a.app_id == PROTON_NEXT_APPID:  # see https://github.com/DavidoTek/ProtonUp-Qt/pull/280
-                        a.app_type = 'useless-proton-next'
-                    else:
-                        a.app_type = 'game'
-                    cnt += 1
-                if cnt == len_sapps:
-                    break
+                # Configure app types
+                if a.app_id in [PROTON_EAC_RUNTIME_APPID, PROTON_BATTLEYE_RUNTIME_APPID]:
+                    a.app_type = 'acruntime'
+                elif a.app_id in [STEAMLINUXRUNTIME_APPID, STEAMLINUXRUNTIME_SOLDIER_APPID, STEAMLINUXRUNTIME_SNIPER_APPID]:
+                    a.app_type = 'runtime'
+                elif 'Steamworks' in a.game_name:
+                    a.app_type = 'steamworks'
+                elif steam_app.get('appid') in ctool_map:
+                    ct = ctool_map.get(steam_app.get('appid'))
+                    a.ctool_name = ct.get('name')
+                    a.ctool_from_oslist = ct.get('from_oslist')
+                elif a.app_id == PROTON_NEXT_APPID:  # see https://github.com/DavidoTek/ProtonUp-Qt/pull/280
+                    a.app_type = 'useless-proton-next'
+                else:
+                    a.app_type = 'game'
+                cnt += 1
+            if cnt == len_sapps:
+                break
     except Exception as e:
         print('Error updating SteamApp info from appinfo.vdf:', e)
     return list(sapps.values())
