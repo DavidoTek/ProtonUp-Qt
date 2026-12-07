@@ -546,7 +546,7 @@ To remove the shortcut, open Steam and select &quot;remove non-Steam game from y
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="152"/>
         <source>e.g. {GAME_NAME}</source>
-        <translation>例如：{遊戲名稱}</translation>
+        <translation>例如：{GAME_NAME}</translation>
     </message>
 </context>
 <context>
@@ -759,7 +759,7 @@ Type: {wine_type}</source>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="319"/>
         <source>e.g. {GAME_NAME}</source>
-        <translation>例如：{遊戲名稱}</translation>
+        <translation>例如：{GAME_NAME}</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="412"/>

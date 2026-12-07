@@ -342,7 +342,7 @@ Avbryt och avsluta ändå?</translation>
         <source>There is a newer version available.
 You are running {APP_VERSION} but {newest_version} is available.</source>
         <translation>Det finns en ny version tillgänglig
-Du kör {APP_VERSION} men newest_version} är tillgänglig.</translation>
+Du kör {APP_VERSION} men {newest_version} är tillgänglig.</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2aboutdialog.py" line="98"/>

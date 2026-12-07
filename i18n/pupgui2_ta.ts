@@ -165,7 +165,7 @@ Cancel and exit anyway?</source>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="411"/>
         <source>Changed install directory to {install_dir}.</source>
-        <translation>மாற்றப்பட்ட கோப்பகத்தை {install_dir பெறுநர் க்கு நிறுவவும்.</translation>
+        <translation>மாற்றப்பட்ட கோப்பகத்தை {install_dir} க்கு நிறுவவும்.</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="460"/>
@@ -701,7 +701,7 @@ Type: {wine_type}</source>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="443"/>
         <source>Playable using {compat_tool}</source>
-        <translation>{Compat_tool below ஐப் பயன்படுத்தி இயக்கக்கூடியது</translation>
+        <translation>{compat_tool} ஐப் பயன்படுத்தி இயக்கக்கூடியது</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="447"/>
@@ -726,7 +726,7 @@ Type: {wine_type}</source>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="63"/>
         <source>Game List for {LAUNCHER}</source>
-        <translation>{லாஞ்சர் க்கு க்கான விளையாட்டு பட்டியல்</translation>
+        <translation>{LAUNCHER} க்கான விளையாட்டு பட்டியல்</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="66"/>
@@ -1458,11 +1458,11 @@ See https://github.com/DavidoTek/ProtonUp-Qt/issues/161#issuecomment-1358200080 
 {DEP_ENUM}
 
 Will continue the installation anyway.</source>
-        <translation>{Ct_name க்கு க்கான பின்வரும் சார்புகள் உங்களுக்குத் தேவை:
+        <translation>{CT_NAME} க்கான பின்வரும் சார்புகள் உங்களுக்குத் தேவை:
 
- {CT_NAME}
+{DEP_ENUM}
 
- எப்படியும் நிறுவலைத் தொடரும்.</translation>
+எப்படியும் நிறுவலைத் தொடரும்.</translation>
     </message>
 </context>
 </TS>

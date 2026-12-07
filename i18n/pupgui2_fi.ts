@@ -538,7 +538,7 @@ Jos haluat poistaa tämän oikopolun, avaa Steam ja valitse &quot;poista muu kui
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="152"/>
         <source>e.g. {GAME_NAME}</source>
-        <translation>esim. {PELIN_NIMI}</translation>
+        <translation>esim. {GAME_NAME}</translation>
     </message>
 </context>
 <context>
@@ -751,7 +751,7 @@ Tyyppi: {wine_type}</translation>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="319"/>
         <source>e.g. {GAME_NAME}</source>
-        <translation>esim. {PELIN_NIMI}</translation>
+        <translation>esim. {GAME_NAME}</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="412"/>
