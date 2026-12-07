@@ -126,7 +126,7 @@ If you believe this is an error, please report a bug on GitHub!</source>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="349"/>
         <source>Installing {current_compat_tool_name}...</source>
-        <translation>{current_compat_tool_name} ...</translation>
+        <translation>{current_compat_tool_name} நிறுவப்படுகிறது...</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="351"/>
@@ -165,7 +165,7 @@ Cancel and exit anyway?</source>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="411"/>
         <source>Changed install directory to {install_dir}.</source>
-        <translation>மாற்றப்பட்ட கோப்பகத்தை {install_dir} க்கு நிறுவவும்.</translation>
+        <translation>நிறுவல் கோப்பகம் {install_dir} ஆக மாற்றப்பட்டது.</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="460"/>
@@ -379,7 +379,7 @@ You are running {APP_VERSION} but {newest_version} is available.</source>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_aboutdialog.ui" line="157"/>
         <source>Edit Git access tokens</source>
-        <translation>அறிவிலி அணுகல் டோக்கன்களைத் திருத்தவும்</translation>
+        <translation>Git அணுகல் டோக்கன்களைத் திருத்தவும்</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_aboutdialog.ui" line="182"/>
@@ -426,7 +426,7 @@ To remove the shortcut, open Steam and select &quot;remove non-Steam game from y
     <message>
         <location filename="../pupgui2/pupgui2ctbatchupdatedialog.py" line="47"/>
         <source>No supported compatibility tools found.</source>
-        <translation>உதவி பொருந்தக்கூடிய கருவிகள் எதுவும் கிடைக்கவில்லை.</translation>
+        <translation>ஆதரிக்கப்படும் பொருந்தக்கூடிய கருவிகள் எதுவும் கிடைக்கவில்லை.</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2ctbatchupdatedialog.py" line="49"/>
@@ -458,7 +458,7 @@ To remove the shortcut, open Steam and select &quot;remove non-Steam game from y
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctinfodialog.ui" line="60"/>
         <source>Install directory:</source>
-        <translation>கோப்பகத்தை நிறுவவும்:</translation>
+        <translation>நிறுவல் கோப்பகம்:</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctinfodialog.ui" line="88"/>
@@ -518,12 +518,12 @@ To remove the shortcut, open Steam and select &quot;remove non-Steam game from y
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="98"/>
         <source>Slug</source>
-        <translation>குருட்டடி</translation>
+        <translation>Slug</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="108"/>
         <source>Runner</source>
-        <translation>ஓட்டப்பந்தய வீரர்</translation>
+        <translation>ரன்னர்</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="108"/>
@@ -599,13 +599,13 @@ To remove the shortcut, open Steam and select &quot;remove non-Steam game from y
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="93"/>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="103"/>
         <source>Runner</source>
-        <translation>ஓட்டப்பந்தய வீரர்</translation>
+        <translation>ரன்னர்</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="93"/>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="103"/>
         <source>Install Location</source>
-        <translation>இருப்பிடத்தை நிறுவவும்</translation>
+        <translation>நிறுவல் இருப்பிடம்</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="93"/>
@@ -656,7 +656,7 @@ Type: {wine_type}</source>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="274"/>
         <source>Native</source>
-        <translation>பழமை</translation>
+        <translation>நேட்டிவ்</translation>
     </message>
     <message>
         <source>Type: Native</source>
@@ -681,7 +681,7 @@ Type: {wine_type}</source>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="396"/>
         <source>Install location does not exist!</source>
-        <translation>இடம் நிறுவல் இல்லை!</translation>
+        <translation>நிறுவல் இருப்பிடம் இல்லை!</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="437"/>
@@ -696,7 +696,7 @@ Type: {wine_type}</source>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="442"/>
         <source>Native (playable)</source>
-        <translation>பழமை (விளையாடக்கூடியது)</translation>
+        <translation>நேட்டிவ் (விளையாடக்கூடியது)</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="443"/>
@@ -887,7 +887,7 @@ Trending: {trending}</source>
     <message>
         <location filename="../pupgui2/pupgui2shortcutdialog.py" line="83"/>
         <source>Start Directory</source>
-        <translation>கோப்பகத்தைத் தொடங்கவும்</translation>
+        <translation>தொடக்கக் கோப்பகம்</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2shortcutdialog.py" line="83"/>
@@ -1005,7 +1005,7 @@ Trending: {trending}</source>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_kron4ekvanilla.py" line="20"/>
         <source>Compatibility tool &quot;Wine&quot; to run Windows games on Linux. Official version from the WineHQ sources, compiled by Kron4ek.</source>
-        <translation>லினக்சில் சாளரங்கள் கேம்களை இயக்க &quot;ஒயின்&quot; பொருந்தக்கூடிய கருவி. KRON4EK ஆல் தொகுக்கப்பட்ட VONEHQ மூலங்களிலிருந்து அதிகாரப்பூர்வ பதிப்பு.</translation>
+        <translation>லினக்சில் சாளரங்கள் கேம்களை இயக்க &quot;ஒயின்&quot; பொருந்தக்கூடிய கருவி. KRON4EK ஆல் தொகுக்கப்பட்ட WineHQ மூலங்களிலிருந்து அதிகாரப்பூர்வ பதிப்பு.</translation>
     </message>
 </context>
 <context>
@@ -1121,7 +1121,7 @@ This build is based on &lt;b&gt;Wine Master&lt;/b&gt;.</source>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamplaynone.py" line="21"/>
         <source>Run Linux games as is, even if Valve recommends Proton for a game.&lt;br/&gt;Created by Scrumplex.&lt;br/&gt;&lt;br/&gt;Useful for Steam Deck.&lt;br/&gt;&lt;br/&gt;Note: The internal name has been changed from &lt;b&gt;none&lt;/b&gt; to &lt;b&gt;Steam-Play-None&lt;/b&gt;!</source>
-        <translation>லினக்ச் கேம்களை ஒரு விளையாட்டுக்கு புரோட்டானை பரிந்துரைத்தாலும் கூட. &lt;b&gt; எதுவுமில்லை &lt;/b&gt; இலிருந்து &lt;b&gt; நீராவி-விளையாட்டு-அல்ல-&lt;/b&gt; ஆக மாற்றப்பட்டது!</translation>
+        <translation>Valve ஒரு விளையாட்டுக்கு Proton-ஐப் பரிந்துரைத்தாலும், லினக்ச் கேம்களை அப்படியே இயக்கவும்.&lt;br&gt;Scrumplex உருவாக்கியது.&lt;br&gt;&lt;br&gt;Steam Deck-க்குப் பயனுள்ளது.&lt;br&gt;&lt;br&gt;குறிப்பு: உள் பெயர் &lt;b&gt;none&lt;/b&gt; இலிருந்து &lt;b&gt;Steam-Play-None&lt;/b&gt; ஆக மாற்றப்பட்டது!</translation>
     </message>
 </context>
 <context>
@@ -1157,7 +1157,7 @@ of the SteamTinkerLaunch Installation guide on its GitHub page.</source>
  &lt;ul&gt;
  &lt;li&gt; எடபல்யுகே (அல்லது gawk) &lt;/li&gt;
  &lt;li&gt; பாச் &lt;/li&gt;
- &lt;li&gt; அறிவிலி &lt;/li&gt;
+ &lt;li&gt; Git &lt;/li&gt;
  &lt;li&gt; pgrep &lt;/li&gt;
  &lt;li&gt; unzip &lt;/li&gt;
  &lt;li&gt; wget &lt;/li&gt;
@@ -1171,7 +1171,7 @@ of the SteamTinkerLaunch Installation guide on its GitHub page.</source>
  Steamtinkerlaunch நிறுவல் விக்கிப் பக்கத்தில் மேலும் தகவல்கள் கிடைக்கின்றன.
  &lt;br&gt;&lt;br&gt;
  SteamTinkerLaunch பல &lt;b&gt; விருப்பமான சார்புகள் &lt;/b&gt; ஐக் கொண்டுள்ளது, அவை கூடுதல் செயல்பாட்டிற்காகத் தனித்தனியாக நிறுவப்பட வேண்டும். விருப்ப சார்பு பகுதியைப் பார்க்கவும்
- அதன் அறிவிலிமையம் பக்கத்தில் ச்டீம்டின்கெர்லாஞ்ச் நிறுவல் வழிகாட்டியின்.</translation>
+ அதன் GitHub பக்கத்தில் ச்டீம்டின்கெர்லாஞ்ச் நிறுவல் வழிகாட்டியின்.</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="205"/>
@@ -1222,7 +1222,7 @@ You may also choose to remove your existing installation, if ProtonUp-Qt has wri
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="350"/>
         <source>Add SteamTinkerLaunch to PATH</source>
-        <translation>பாதையில் ச்டீம்டின்கெர்லாஞ்ச் சேர்க்கவும்</translation>
+        <translation>PATH-இல் SteamTinkerLaunch-ஐச் சேர்க்கவும்</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="351"/>
@@ -1236,7 +1236,7 @@ Some users may not want this functionality. Do you want to continue installing S
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="352"/>
         <source>Allow PATH modification</source>
-        <translation>பாதை மாற்றத்தை அனுமதிக்கவும்</translation>
+        <translation>PATH மாற்றத்தை அனுமதிக்கவும்</translation>
     </message>
 </context>
 <context>
@@ -1268,7 +1268,7 @@ More information is available on the SteamTinkerLaunch Installation wiki page.
 SteamTinkerLaunch has a number of &lt;b&gt;Optional Dependencies&lt;/b&gt; which have to be installed separately for extra functionality. Please see the Optional Dependencies section
 of the SteamTinkerLaunch Installation guide on its GitHub page.</source>
         <translation>
-&lt;b&gt; அறிவிலி வெளியீடு - நிலையற்றதாக இருக்கலாம் &lt;/b&gt;
+&lt;b&gt; Git வெளியீடு - நிலையற்றதாக இருக்கலாம் &lt;/b&gt;
  &lt;br&gt;&lt;br&gt;
  புரோட்டான் மற்றும் சொந்த லினக்ச் கேம்களுக்கான விளையாட்டு கருவிகளின் எளிதான வரைகலை உள்ளமைவை அனுமதிக்கும் நீராவி கிளையண்டுடன் பயன்படுத்த லினக்ச் ரேப்பர் கருவி.
  &lt;br&gt;&lt;br&gt;
@@ -1276,7 +1276,7 @@ of the SteamTinkerLaunch Installation guide on its GitHub page.</source>
  &lt;ul&gt;
  &lt;li&gt; எடபல்யுகே (அல்லது gawk) &lt;/li&gt;
  &lt;li&gt; பாச் &lt;/li&gt;
- &lt;li&gt; அறிவிலி &lt;/li&gt;
+ &lt;li&gt; Git &lt;/li&gt;
  &lt;li&gt; pgrep &lt;/li&gt;
  &lt;li&gt; unzip &lt;/li&gt;
  &lt;li&gt; wget &lt;/li&gt;
@@ -1290,7 +1290,7 @@ of the SteamTinkerLaunch Installation guide on its GitHub page.</source>
  Steamtinkerlaunch நிறுவல் விக்கிப் பக்கத்தில் மேலும் தகவல்கள் கிடைக்கின்றன.
  &lt;br&gt;&lt;br&gt;
  SteamTinkerLaunch பல &lt;b&gt; விருப்பமான சார்புகள் &lt;/b&gt; ஐக் கொண்டுள்ளது, அவை கூடுதல் செயல்பாட்டிற்காகத் தனித்தனியாக நிறுவப்பட வேண்டும். விருப்ப சார்பு பகுதியைப் பார்க்கவும்
- அதன் அறிவிலிமையம் பக்கத்தில் ச்டீம்டின்கெர்லாஞ்ச் நிறுவல் வழிகாட்டியின்.</translation>
+ அதன் GitHub பக்கத்தில் ச்டீம்டின்கெர்லாஞ்ச் நிறுவல் வழிகாட்டியின்.</translation>
     </message>
 </context>
 <context>
@@ -1414,32 +1414,32 @@ The uninstallation will continue.</source>
         <location filename="../pupgui2/util.py" line="371"/>
         <source>SteamTinkerLaunch will be removed from your system. If this tool was installed with ProtonUp-Qt, this will also update your PATH to remove SteamTinkerLaunch.
 Do you want the configuration to be removed?</source>
-        <translation>உங்கள் கணினியிலிருந்து Steamtinkerlaunch அகற்றப்படும். இந்த கருவி புரோட்டானப்-கியூடி மூலம் நிறுவப்பட்டிருந்தால், இது ச்டீம்டின்கெர்லாஞ்சை அகற்ற உங்கள் பாதையையும் புதுப்பிக்கும்.
+        <translation>உங்கள் கணினியிலிருந்து Steamtinkerlaunch அகற்றப்படும். இந்த கருவி புரோட்டானப்-கியூடி மூலம் நிறுவப்பட்டிருந்தால், இது ச்டீம்டின்கெர்லாஞ்சை அகற்ற உங்கள் PATH-ஐயும் புதுப்பிக்கும்.
  உள்ளமைவு அகற்றப்பட வேண்டுமா?</translation>
     </message>
     <message>
         <location filename="../pupgui2/util.py" line="560"/>
         <source>Warning: GitHub API rate limit exceeded!</source>
-        <translation>எச்சரிக்கை: அறிவிலிமையம் பநிஇ வீத வரம்பு மீறியது!</translation>
+        <translation>எச்சரிக்கை: GitHub பநிஇ வீத வரம்பு மீறியது!</translation>
     </message>
     <message>
         <location filename="../pupgui2/util.py" line="561"/>
         <source>GitHub API rate limit exceeded. You may need to wait a while or specify a GitHub API key if you have one.
 
 See https://github.com/DavidoTek/ProtonUp-Qt/issues/161#issuecomment-1358200080 for details.</source>
-        <translation>அறிவிலிமையம் பநிஇ வீத வரம்பு மீறியது. உங்களிடம் சிறிது நேரம் காத்திருக்க வேண்டியிருக்கலாம் அல்லது உங்களிடம் ஒன்று இருந்தால் அறிவிலிமையம் பநிஇ விசையை குறிப்பிட வேண்டும்.
+        <translation>GitHub பநிஇ வீத வரம்பு மீறியது. உங்களிடம் சிறிது நேரம் காத்திருக்க வேண்டியிருக்கலாம் அல்லது உங்களிடம் ஒன்று இருந்தால் GitHub பநிஇ விசையை குறிப்பிட வேண்டும்.
 
- விவரங்களுக்கு https://github.com/davidotek/protonup-qt/issues/161#issuecomment-1358200080 ஐப் பார்க்கவும்.</translation>
+ விவரங்களுக்கு https://github.com/DavidoTek/ProtonUp-Qt/issues/161#issuecomment-1358200080 ஐப் பார்க்கவும்.</translation>
     </message>
     <message>
         <location filename="../pupgui2/util.py" line="574"/>
         <source>Warning: GitLab API rate limit exceeded!</source>
-        <translation>எச்சரிக்கை: அறிவிலிஆய்வு பநிஇ வீத வரம்பு மீறியது!</translation>
+        <translation>எச்சரிக்கை: GitLab பநிஇ வீத வரம்பு மீறியது!</translation>
     </message>
     <message>
         <location filename="../pupgui2/util.py" line="575"/>
         <source>GitLab API rate limite exceeded. You may want to wait a while or specify a GitLab API key generated for this GitLab instance if you have one.</source>
-        <translation>அறிவிலிஆய்வு பநிஇ வீத வரம்பு மீறியது. உங்களிடம் சிறிது நேரம் காத்திருக்க விரும்பலாம் அல்லது உங்களிடம் ஒன்று இருந்தால் இந்த அறிவிலிஆய்வு நிகழ்வுக்காக உருவாக்கப்பட்ட அறிவிலிஆய்வு பநிஇ விசையை குறிப்பிடலாம்.</translation>
+        <translation>GitLab பநிஇ வீத வரம்பு மீறியது. உங்களிடம் சிறிது நேரம் காத்திருக்க விரும்பலாம் அல்லது உங்களிடம் ஒன்று இருந்தால் இந்த GitLab நிகழ்வுக்காக உருவாக்கப்பட்ட GitLab பநிஇ விசையை குறிப்பிடலாம்.</translation>
     </message>
     <message>
         <location filename="../pupgui2/util.py" line="923"/>

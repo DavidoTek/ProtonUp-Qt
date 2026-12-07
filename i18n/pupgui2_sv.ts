@@ -148,7 +148,7 @@ som används av {n} spel. Fortsätt?</translation>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="384"/>
         <source>Removed selected versions.</source>
-        <translation>Ta bort valda versioner.</translation>
+        <translation>Valda versioner har tagits bort.</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="398"/>
@@ -1129,7 +1129,7 @@ Detta bygge är baserat på &lt;b&gt;Wine Master&lt;/b&gt;.</translation>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamplaynone.py" line="21"/>
         <source>Run Linux games as is, even if Valve recommends Proton for a game.&lt;br/&gt;Created by Scrumplex.&lt;br/&gt;&lt;br/&gt;Useful for Steam Deck.&lt;br/&gt;&lt;br/&gt;Note: The internal name has been changed from &lt;b&gt;none&lt;/b&gt; to &lt;b&gt;Steam-Play-None&lt;/b&gt;!</source>
-        <translation>Kör Linux-spel som de är, även om Valve rekommenderar Proton för detta spel.&lt;br&gt;Skapat av Scrumplex.&lt;br&gt;&lt;br&gt;Användbart för Steam Deck.&lt;br&gt;&lt;br&gt;Obs: Det interna namnet har ändrats från &lt;b&gt;ingen&lt;/b&gt; till &lt;b&gt;Steam-Play-Ingen&lt;/b&gt;!</translation>
+        <translation>Kör Linux-spel som de är, även om Valve rekommenderar Proton för detta spel.&lt;br&gt;Skapat av Scrumplex.&lt;br&gt;&lt;br&gt;Användbart för Steam Deck.&lt;br&gt;&lt;br&gt;Obs: Det interna namnet har ändrats från &lt;b&gt;none&lt;/b&gt; till &lt;b&gt;Steam-Play-None&lt;/b&gt;!</translation>
     </message>
 </context>
 <context>
@@ -1230,7 +1230,7 @@ Du kan också välja att ta bort din befintliga installation om ProtonUp-Qt har 
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="350"/>
         <source>Add SteamTinkerLaunch to PATH</source>
-        <translation>Lägg till SteamTinkerLaunch till SÖKVÄG</translation>
+        <translation>Lägg till SteamTinkerLaunch i PATH</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="351"/>
@@ -1244,7 +1244,7 @@ Vissa användare kanske inte vill ha den här funktionaliteten. Vill du fortsät
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="352"/>
         <source>Allow PATH modification</source>
-        <translation>Tillåt SÖKVÄGs modifiering</translation>
+        <translation>Tillåt ändring av PATH</translation>
     </message>
 </context>
 <context>
@@ -1422,7 +1422,7 @@ Avinstallationen kommer att fortsätta.</translation>
         <location filename="../pupgui2/util.py" line="371"/>
         <source>SteamTinkerLaunch will be removed from your system. If this tool was installed with ProtonUp-Qt, this will also update your PATH to remove SteamTinkerLaunch.
 Do you want the configuration to be removed?</source>
-        <translation>SteamTinkerLaunch kommer att tas bort från ditt system. Om det här verktyget installerades med ProtonUp-Qt kommer detta också att uppdatera din SÖKVÄG för att ta bort SteamTinkerLaunch.
+        <translation>SteamTinkerLaunch kommer att tas bort från ditt system. Om det här verktyget installerades med ProtonUp-Qt kommer detta också att uppdatera din PATH för att ta bort SteamTinkerLaunch.
 Vill du att konfigurationen ska tas bort?</translation>
     </message>
     <message>

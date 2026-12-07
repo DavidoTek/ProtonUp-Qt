@@ -895,7 +895,7 @@ Trending: {trending}</source>
     <message>
         <location filename="../pupgui2/pupgui2shortcutdialog.py" line="83"/>
         <source>Start Directory</source>
-        <translation>開啟目錄</translation>
+        <translation>起始目錄</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2shortcutdialog.py" line="83"/>
@@ -1326,7 +1326,7 @@ SteamTinkerLaunch 有許多&lt;b&gt;可選依賴項&lt;/b&gt;，必須單獨安�
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_winetkg_valve_otherdistro.py" line="15"/>
         <source>Custom Wine build for running Windows games, built with the Wine-tkg build system based on &lt;b&gt;Valve Wine bleeding_edge&lt;/b&gt;.</source>
-        <translation>用於執行 Windows 遊戲的自訂 Wine 版本，採用基於 &lt;b&gt;Valve Wine blood_edge&lt;/b&gt; 的 Wine-tkg 構建系統構建。</translation>
+        <translation>用於執行 Windows 遊戲的自訂 Wine 版本，採用基於 &lt;b&gt;Valve Wine bleeding_edge&lt;/b&gt; 的 Wine-tkg 構建系統構建。</translation>
     </message>
 </context>
 <context>
@@ -1338,7 +1338,7 @@ SteamTinkerLaunch 有許多&lt;b&gt;可選依賴項&lt;/b&gt;，必須單獨安�
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_winetkg_winemaster.py" line="15"/>
         <source>Custom Wine build for running Windows games, built with the Wine-tkg build system (Ubuntu CI) based on &lt;b&gt;Wine Master&lt;/b&gt;.</source>
-        <translation>用於執行 Windows 遊戲的自訂 Wine 版本，採用基於 &lt;b&gt;Valve Wine blood_edge&lt;/b&gt; 的 Wine-tkg 構建系統 (Ubuntu CI) 構建。</translation>
+        <translation>用於執行 Windows 遊戲的自訂 Wine 版本，採用基於 &lt;b&gt;Wine Master&lt;/b&gt; 的 Wine-tkg 構建系統 (Ubuntu CI) 構建。</translation>
     </message>
 </context>
 <context>

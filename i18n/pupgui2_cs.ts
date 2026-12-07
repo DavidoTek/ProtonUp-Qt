@@ -1053,7 +1053,7 @@ Trendy: {trending}</translation>
         s vylepšeními oproti výchozímu Protonu od Valve. Vyberte si verzi odpovídající vašemu procesoru.
         &lt;br&gt;&lt;br&gt;
         * &lt;b&gt;x86_64&lt;/b&gt;: Funguje na jakémkoli procesoru x86_64
-        &lt;br&gt;&amp;gt;
+        &lt;br&gt;
         * &lt;b&gt;x86_64_v3&lt;/b&gt;: Pro procesory s podporou AVX2 a vyšší
         </translation>
     </message>

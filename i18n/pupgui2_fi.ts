@@ -131,7 +131,7 @@ Mikäli arvelet että kyseessä on virhe, ilmoitathan siitä GitHub:iin!</transl
     <message>
         <location filename="../pupgui2/pupgui2.py" line="351"/>
         <source>Installed {current_compat_tool_name}.</source>
-        <translation>Asennetaan {current_compat_tool_name}.</translation>
+        <translation>Asennettu {current_compat_tool_name}.</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="377"/>
@@ -518,7 +518,7 @@ Jos haluat poistaa tämän oikopolun, avaa Steam ja valitse &quot;poista muu kui
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="98"/>
         <source>Slug</source>
-        <translation>Etana</translation>
+        <translation>Slug</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="108"/>
@@ -1222,7 +1222,7 @@ Voit myös valita aiemman asennuksen poistamisen, mikäli ProtonUp-Qt:lla on sii
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="350"/>
         <source>Add SteamTinkerLaunch to PATH</source>
-        <translation>Lisää SteamTinkerLaunch POLKUUN</translation>
+        <translation>Lisää SteamTinkerLaunch PATH-muuttujaan</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="351"/>
@@ -1236,7 +1236,7 @@ Jotkut käyttäjät eivät välttämättä halua tuota toimintoa. Haluatko jatka
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="352"/>
         <source>Allow PATH modification</source>
-        <translation>Salli POLKUmuokkaus</translation>
+        <translation>Salli PATH-muuttujan muokkaus</translation>
     </message>
 </context>
 <context>

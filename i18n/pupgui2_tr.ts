@@ -466,7 +466,7 @@ Kısayolu kaldırmak için Steam&apos;i açın ve &quot;Steam dışı oyunu kita
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctinfodialog.ui" line="60"/>
         <source>Install directory:</source>
-        <translation>Dizin yükle:</translation>
+        <translation>Kurulum dizini:</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctinfodialog.ui" line="88"/>
@@ -891,7 +891,7 @@ Trend: {trending}</translation>
     <message>
         <location filename="../pupgui2/pupgui2shortcutdialog.py" line="83"/>
         <source>Start Directory</source>
-        <translation>Dizini Başlat</translation>
+        <translation>Başlangıç Dizini</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2shortcutdialog.py" line="83"/>
@@ -1236,7 +1236,7 @@ Bazı kullanıcılar bu işlevi istemeyebilir. SteamTinkerLaunch&apos;ı yüklem
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="352"/>
         <source>Allow PATH modification</source>
-        <translation>YOL değişikliğine izin ver</translation>
+        <translation>PATH değişikliğine izin ver</translation>
     </message>
 </context>
 <context>

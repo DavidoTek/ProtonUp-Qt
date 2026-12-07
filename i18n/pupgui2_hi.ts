@@ -1116,7 +1116,7 @@ This build is based on &lt;b&gt;Wine Master&lt;/b&gt;.</source>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamplaynone.py" line="21"/>
         <source>Run Linux games as is, even if Valve recommends Proton for a game.&lt;br/&gt;Created by Scrumplex.&lt;br/&gt;&lt;br/&gt;Useful for Steam Deck.&lt;br/&gt;&lt;br/&gt;Note: The internal name has been changed from &lt;b&gt;none&lt;/b&gt; to &lt;b&gt;Steam-Play-None&lt;/b&gt;!</source>
-        <translation>Linux गेम वैसे ही चलाएं, भले ही Valve गेम के लिए Proton की सिफारिश करता हो।&lt;br&gt;Scrumplex द्वारा बनाया गया।&lt;br&gt;&lt;br&gt;स्टीम डेक के लिए उपयोगी।&lt;br&gt;&lt;br&gt;नोट: आंतरिक नाम है &lt;b&gt;कोई नहीं&lt;/b&gt; से &lt;b&gt;Steam-Play-कोई नहीं&lt;/b&gt; में बदल दिया गया है!</translation>
+        <translation>Linux गेम वैसे ही चलाएं, भले ही Valve गेम के लिए Proton की सिफारिश करता हो।&lt;br&gt;Scrumplex द्वारा बनाया गया।&lt;br&gt;&lt;br&gt;स्टीम डेक के लिए उपयोगी।&lt;br&gt;&lt;br&gt;नोट: आंतरिक नाम &lt;b&gt;none&lt;/b&gt; से &lt;b&gt;Steam-Play-None&lt;/b&gt; में बदल दिया गया है!</translation>
     </message>
 </context>
 <context>
@@ -1428,7 +1428,7 @@ See https://github.com/DavidoTek/ProtonUp-Qt/issues/161#issuecomment-1358200080 
     <message>
         <location filename="../pupgui2/util.py" line="574"/>
         <source>Warning: GitLab API rate limit exceeded!</source>
-        <translation>चेतावनी: GitHub API दर सीमा पार हो गई!</translation>
+        <translation>चेतावनी: GitLab API दर सीमा पार हो गई!</translation>
     </message>
     <message>
         <location filename="../pupgui2/util.py" line="575"/>

@@ -1366,7 +1366,7 @@ SteamTinkerLaunch GitHub 페이지 설치 가이드의 Optional Dependencies 섹
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_z2dxvknightly.py" line="19"/>
         <source>Nightly version of DXVK (master branch), a Vulkan based implementation of Direct3D 8, 9, 10 and 11 for Linux/Wine.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Warning: Nightly version is unstable, use with caution!&lt;/b&gt;</source>
-        <translation>DXVK(마스터 브랜치)의 Nightly 버전, Vulkan 기반 Linux/Wine용 Direct3D 8, 9, 10, 11 구현체.&lt;br&gt;&lt;br&gt;&lt;b&gt;경로: Nightly 버전은 불안정하므로 주의해서 사용하세요!&lt;/b&gt;</translation>
+        <translation>DXVK(마스터 브랜치)의 Nightly 버전, Vulkan 기반 Linux/Wine용 Direct3D 8, 9, 10, 11 구현체.&lt;br&gt;&lt;br&gt;&lt;b&gt;경고: Nightly 버전은 불안정하므로 주의해서 사용하세요!&lt;/b&gt;</translation>
     </message>
 </context>
 <context>
@@ -1410,7 +1410,7 @@ The uninstallation will continue.</source>
         <location filename="../pupgui2/util.py" line="371"/>
         <source>SteamTinkerLaunch will be removed from your system. If this tool was installed with ProtonUp-Qt, this will also update your PATH to remove SteamTinkerLaunch.
 Do you want the configuration to be removed?</source>
-        <translation>SteamTinkerLaunch가 시스템에서 삭제되었습니다. ProtonUp-Qt에서 설치된 경우 SteamTinkerLaunch 제거를 위해 PATH를 업데이트합니다.
+        <translation>SteamTinkerLaunch가 시스템에서 삭제됩니다. ProtonUp-Qt에서 설치된 경우 SteamTinkerLaunch 제거를 위해 PATH를 업데이트합니다.
 설정을 제거하시겠습니까?</translation>
     </message>
     <message>

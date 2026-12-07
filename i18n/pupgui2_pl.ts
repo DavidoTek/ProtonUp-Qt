@@ -518,7 +518,7 @@ By usunąć ten skrót, otwórz Steam i wybierz &quot;usuń grę spoza Steam ze 
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="98"/>
         <source>Slug</source>
-        <translation>Ślimak</translation>
+        <translation>Slug</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="108"/>
@@ -727,7 +727,7 @@ Typ: {wine_type}</translation>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="409"/>
         <source>Support was explicitly enabled / works out of the box</source>
-        <translation>Wsparcie zostało najwyraźniej włączone / odrazu działa</translation>
+        <translation>Wsparcie zostało wyraźnie włączone / od razu działa</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="63"/>
@@ -767,7 +767,7 @@ Typ: {wine_type}</translation>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="421"/>
         <source>Linux support was explicitly denied</source>
-        <translation>Wsparcie dla Linuksa zostało najwidoczniej odrzucone</translation>
+        <translation>Wsparcie dla Linuksa zostało wyraźnie odrzucone</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="424"/>
@@ -951,7 +951,7 @@ Popularność: {trending}</translation>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_00protonge.py" line="22"/>
         <source>Steam compatibility tool for running Windows games with improvements over Valve&apos;s default Proton.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Use this when you don&apos;t know what to choose.&lt;/b&gt;</source>
-        <translation>Narzędzie do sprawdzania zgodności ze Steamem umożliwiające uruchamianie gier w systemie Windows, z udoskonaleniami w stosunku do domyślnego Protona firmy Valve.&lt;br&gt;&lt;br&gt;&lt;b&gt;Skorzystaj z niego, gdy nie wiesz, co wybrać.&lt;/b&gt;</translation>
+        <translation>Narzędzie kompatybilności Steam umożliwiające uruchamianie gier dla systemu Windows, z udoskonaleniami w stosunku do domyślnego Protona firmy Valve.&lt;br&gt;&lt;br&gt;&lt;b&gt;Skorzystaj z niego, gdy nie wiesz, co wybrać.&lt;/b&gt;</translation>
     </message>
 </context>
 <context>
@@ -1021,7 +1021,7 @@ Popularność: {trending}</translation>
         * &lt;b&gt;x86_64_v3&lt;/b&gt;: For CPUs that support AVX2 and up
         </source>
         <translation>
-        Narzędzie do sprawdzania kompatybilności Steam z dystrybucji CachyOS Linux do uruchamiania gier Windows
+        Narzędzie kompatybilności Steam z dystrybucji CachyOS Linux do uruchamiania gier Windows
 z ulepszeniami w stosunku do domyślnego Protona Valve. Wybierz to, które odpowiada Twojemu procesorowi.
 &lt;br&gt;&lt;br&gt;
 * &lt;b&gt;x86_64&lt;/b&gt;: Działa na każdym procesorze x64_64

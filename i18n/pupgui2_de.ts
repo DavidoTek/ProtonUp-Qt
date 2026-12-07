@@ -99,7 +99,7 @@ Sollte dies ein Fehler sein, bitte einen GitHub Issue erstellen!</translation>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="325"/>
         <source>Fetching releases...</source>
-        <translation>Erneuere Veröffentlichungen...</translation>
+        <translation>Lade Veröffentlichungen...</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2.py" line="336"/>
@@ -193,7 +193,7 @@ Abbrechen und beenden?</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_mainwindow.ui" line="89"/>
         <source>Add Custom Install Directory...</source>
-        <translation>Benutzerdefinierten Installationsort...</translation>
+        <translation>Benutzerdefinierten Installationsort hinzufügen...</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_mainwindow.ui" line="103"/>
