@@ -190,7 +190,7 @@ Huỷ và thoát ngay?</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_mainwindow.ui" line="68"/>
         <source>Active downloads:</source>
-        <translation>Cài đặt đang chạy:</translation>
+        <translation>Đang tải xuống:</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_mainwindow.ui" line="89"/>
@@ -716,7 +716,7 @@ Loại: {wine_type}</translation>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="450"/>
         <source>Verified for {compat_tool}</source>
-        <translation>Được [compat_tool] xác minh</translation>
+        <translation>Được {compat_tool} xác minh</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="409"/>

@@ -942,7 +942,7 @@ Trending: {trending}</source>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="97"/>
         <source>Close without saving changes or deleting shortcuts</source>
-        <translation>关闭且取消变更或不删除快捷方式</translation>
+        <translation>关闭，不保存更改，也不删除快捷方式</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="100"/>
@@ -1318,7 +1318,7 @@ SteamTinkerLaunch拥有许多需要单独安装以获得额外功能的&lt;b&gt;
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_winetkg_valve_otherdistro.py" line="15"/>
         <source>Custom Wine build for running Windows games, built with the Wine-tkg build system based on &lt;b&gt;Valve Wine bleeding_edge&lt;/b&gt;.</source>
-        <translation>用于运行Windows游戏的自定义Proton构建，使用基于&lt;b&gt;Valve Wine bleeding_edge&lt;/b&gt;的Wine-tkg构建系统构建。</translation>
+        <translation>用于运行Windows游戏的自定义Wine构建，使用基于&lt;b&gt;Valve Wine bleeding_edge&lt;/b&gt;的Wine-tkg构建系统构建。</translation>
     </message>
 </context>
 <context>

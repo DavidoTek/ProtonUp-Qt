@@ -920,7 +920,7 @@ Tendência: {trending}</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="67"/>
         <source>Click on a row, then click here to remove a shortcut</source>
-        <translation>Clique em uma coluna e, em seguida, clique aqui para remover um atalho</translation>
+        <translation>Clique em uma linha e, em seguida, clique aqui para remover um atalho</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="70"/>

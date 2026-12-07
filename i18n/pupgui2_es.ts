@@ -518,7 +518,7 @@ Para eliminar el atajo, abre Steam, haz click derecho sobre él y elige &quot;ad
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="98"/>
         <source>Slug</source>
-        <translation>Instancia</translation>
+        <translation>Slug</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2ctinfodialog.py" line="108"/>

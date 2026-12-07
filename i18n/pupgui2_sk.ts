@@ -1430,12 +1430,12 @@ Pre viac detailov pozrite https://github.com/DavidoTek/ProtonUp-Qt/issues/161#is
     <message>
         <location filename="../pupgui2/util.py" line="574"/>
         <source>Warning: GitLab API rate limit exceeded!</source>
-        <translation>Upozornenie: GitHub API limit bol prekročený!</translation>
+        <translation>Upozornenie: GitLab API limit bol prekročený!</translation>
     </message>
     <message>
         <location filename="../pupgui2/util.py" line="575"/>
         <source>GitLab API rate limite exceeded. You may want to wait a while or specify a GitLab API key generated for this GitLab instance if you have one.</source>
-        <translation>GitHub API limit bol prekročený. Chvíľu budete musieť počkať alebo špecifikovať váš GitHub API kľúč ak ho máte.</translation>
+        <translation>GitLab API limit bol prekročený. Môžete chvíľu počkať alebo zadať GitLab API kľúč vygenerovaný pre túto inštanciu GitLabu, ak ho máte.</translation>
     </message>
     <message>
         <location filename="../pupgui2/util.py" line="923"/>
