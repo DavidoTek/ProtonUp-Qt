@@ -71,11 +71,11 @@ class CtInstaller(ProtonGECtInstaller):
             for asset in release['assets']:
                 name = asset["name"]
                 if name.endswith(".tar.xz"):
-                    name = name.strip(".tar.xz")
+                    name = name.removesuffix(".tar.xz")
                     parts = name.split("-")
                     if len(parts) != 5:
                         continue
-                    _, _, major, minor, arch = name.split("-")
+                    _, _, major, minor, arch = parts
                     name = "-".join((major, minor, arch))
                     assets.append(name)
         return assets
