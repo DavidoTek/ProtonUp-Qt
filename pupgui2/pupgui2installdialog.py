@@ -2,9 +2,11 @@ import os
 import threading
 import pkgutil
 
+import requests
+
 from PySide6.QtCore import Signal, QLocale, QDataStream, QByteArray
 from PySide6.QtGui import QIcon, QPixmap, Qt
-from PySide6.QtWidgets import QDialog
+from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 from PySide6.QtUiTools import QUiLoader
 
 from pupgui2.util import open_webbrowser_thread, config_advanced_mode, get_combobox_index_by_value
@@ -93,7 +95,17 @@ class PupguiInstallDialog(QDialog):
             else:
                 self.ui.comboCompatToolVersion.removeItem(self.ui.comboCompatToolVersion.count() - 1)
 
-            vers = self.current_ct_obj['installer'].fetch_releases(count=RELEASES_PER_PAGE, page=self.loaded_page)
+            try:
+                vers = self.current_ct_obj['installer'].fetch_releases(count=RELEASES_PER_PAGE, page=self.loaded_page)
+            except requests.RequestException as e:
+                # Without this the thread dies before is_fetching_releases(False) and the dialog stays disabled
+                print(f'Error, InstallDialog: Could not fetch releases for {self.current_ct_obj["name"]}: {e}')
+                QApplication.instance().message_box_message.emit(
+                    self.tr('Could not fetch releases'),
+                    self.tr('Could not fetch the releases of {compat_tool}:\n\n{error}').format(compat_tool=self.current_ct_obj['name'], error=e),
+                    QMessageBox.Warning
+                )
+                vers = []
 
             # If the number of fetched releases is less than RELEASES_PER_PAGE, there are no more releases to fetch
             if len(vers) < RELEASES_PER_PAGE:
