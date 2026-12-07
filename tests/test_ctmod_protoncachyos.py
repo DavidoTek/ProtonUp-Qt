@@ -2,8 +2,6 @@ from unittest.mock import MagicMock
 
 from PySide6.QtWidgets import QApplication
 
-from pupgui2.resources.ctmods.ctmod_protoncachyos import CtInstaller
-
 
 class DummyMainWindow:
     def __init__(self, web_access_tokens: dict[str, str]) -> None:
@@ -15,6 +13,9 @@ def test_fetch_releases_skips_unexpected_asset_formats(monkeypatch) -> None:
     app = existing_app or QApplication([])
 
     try:
+        # Import only after a QApplication exists: ctmods call QCoreApplication.instance().translate() at import time
+        from pupgui2.resources.ctmods.ctmod_protoncachyos import CtInstaller
+
         installer = CtInstaller(main_window=DummyMainWindow({}))
         monkeypatch.setattr(installer, 'get_hwcaps', lambda: {'x86_64', 'x86_64_v3'})
 
