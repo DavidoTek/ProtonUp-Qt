@@ -1,11 +1,15 @@
 import hashlib
 import importlib
+import os
 import pathlib
+import shutil
+import tarfile
 
 from collections.abc import Generator
 from unittest.mock import MagicMock
 
 import pytest
+import vdf
 
 from pytest_mock import MockerFixture
 
@@ -89,3 +93,63 @@ def test_get_tool_checksum_mismatch(ctmod_name: str, get_data_attr: str, tmp_pat
     assert len(message_boxes) == 1
     assert message_boxes[0][2] == QMessageBox.Icon.Warning
     assert 'Proton-1.tar.gz' in message_boxes[0][1]
+
+
+def tinkergame_installer(tmp_path: pathlib.Path, mocker: MockerFixture, platform):
+    """
+    Return the TinkerGame ctmod and an installer whose download serves a minimal TinkerGame source archive.
+    """
+    from pupgui2.datastructures import HardwarePlatform
+
+    ctmod = importlib.import_module('pupgui2.resources.ctmods.ctmod_tinkergame')
+    installer = ctmod.CtInstaller(DummyMainWindow({}))
+
+    src = tmp_path / 'src' / 'tinkergame-0.2.0-beta.4'
+    (src / 'lib' / 'core').mkdir(parents=True)
+    (src / 'tinkergame').write_text('#!/usr/bin/env bash\n')
+    archive = tmp_path / 'tinkergame.tar.gz'
+    with tarfile.open(archive, 'w:gz') as tar:
+        tar.add(src, arcname=src.name)
+
+    mocker.patch.object(ctmod, 'download_file', side_effect=lambda url, destination, **kwargs: bool(shutil.copy(archive, destination)))
+    mocker.patch.object(ctmod, 'detect_platform', return_value=getattr(HardwarePlatform, platform))
+    (tmp_path / 'tmp').mkdir()
+    return ctmod, installer
+
+
+def test_tinkergame_get_tool(tmp_path: pathlib.Path, mocker: MockerFixture, qapp: QApplication) -> None:
+    """
+    Test that TinkerGame installs as a self-contained compatibility tool, replacing an existing copy.
+    """
+    ctmod, installer = tinkergame_installer(tmp_path, mocker, 'DESKTOP')
+    tool = tmp_path / 'compatibilitytools.d' / 'TinkerGame'
+    tool.mkdir(parents=True)
+    (tool / '.protonplus').touch()
+
+    assert installer.get_tool('v0.2.0-beta.4', str(tool.parent), str(tmp_path / 'tmp')) is True
+
+    assert ctmod.download_file.call_args.kwargs['url'] == 'https://github.com/360900/tinkergame/archive/refs/tags/v0.2.0-beta.4.tar.gz'
+    assert os.access(tool / 'tinkergame', os.X_OK)
+    assert (tool / 'lib' / 'core').is_dir()
+    assert not (tool / '.protonplus').exists()
+    assert (tool / 'VERSION.txt').read_text() == 'v0.2.0-beta.4\n'
+    assert list(vdf.loads((tool / 'compatibilitytool.vdf').read_text())['compatibilitytools']['compat_tools']) == ['Proton-tg']
+    assert vdf.loads((tool / 'toolmanifest.vdf').read_text())['manifest'] == {'commandline': '/tinkergame run', 'commandline_waitforexitandrun': '/tinkergame waitforexitandrun'}
+    assert os.listdir(tmp_path / 'tmp') == ['tinkergame-v0.2.0-beta.4.tar.gz']
+
+
+def test_tinkergame_get_tool_steam_deck(tmp_path: pathlib.Path, mocker: MockerFixture, qapp: QApplication) -> None:
+    """
+    Test that on Steam Deck the TinkerGame script runs its own setup instead of being installed by ProtonUp-Qt.
+    """
+    ctmod, installer = tinkergame_installer(tmp_path, mocker, 'STEAM_DECK')
+    mocker.patch.object(ctmod.constants, 'IS_FLATPAK', True)
+    run = mocker.patch.object(ctmod.subprocess, 'run')
+    run.return_value.returncode = 0
+
+    assert installer.get_tool('main', str(tmp_path / 'compatibilitytools.d'), str(tmp_path / 'tmp')) is True
+
+    source_dir = str(tmp_path / 'tmp' / 'tinkergame' / 'tinkergame-0.2.0-beta.4')
+    assert run.call_args.args[0] == ['flatpak-spawn', '--host', f'--directory={source_dir}', f'{source_dir}/tinkergame']
+    assert not (tmp_path / 'compatibilitytools.d').exists()
+    assert not (tmp_path / 'tmp' / 'tinkergame').exists()
