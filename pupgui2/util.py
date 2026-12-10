@@ -1093,6 +1093,38 @@ def create_missing_dependencies_message(ct_name: str, dependencies: list[str]) -
     return tr_msg, False
 
 
+def get_games_using_ctools(ctools: list[BasicCompatTool]) -> tuple[int, list[str]]:
+    """
+    Return the number of games using any of the given compatibility tools, and their names.
+    A game using several of the tools (e.g. GE-Proton and the EAC runtime) is counted once.
+    Tools that only know how many games use them (Epic runtimes) may all cover the same games, so the largest count is used.
+    Return Type: tuple[int, list[str]]
+    """
+
+    games: dict[str, str] = {}
+    no_games = 0
+    for ct in ctools:
+        if ct.no_games > 0:
+            no_games = max(no_games, ct.no_games)
+            games.update(ct.games)
+
+    return (len(games) if games else no_games), list(games.values())
+
+
+def format_game_names(game_names: list[str], max_names: int = 10) -> str:
+    """
+    Return the game names sorted one per line, at most max_names of them.
+    A last line '…' stands for the games left out, including those without a name.
+    Return Type: str
+    """
+
+    names = sorted((name for name in game_names if name), key=str.casefold)
+    if len(names) > max_names or len(names) < len(game_names):
+        names = names[:max_names] + ['…']
+
+    return '\n'.join(names)
+
+
 def get_random_game_name(games: list[SteamApp] | list[LutrisGame] | list[HeroicGame] | list[EpicGame]) -> str:
     """ Return a random game name from list of SteamApp, LutrisGame, HeroicGame, or EpicGame """
 

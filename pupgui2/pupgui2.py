@@ -28,10 +28,10 @@ from pupgui2.steamutil import get_steam_acruntime_list, get_steam_app_list, get_
 from pupgui2.heroicutil import is_heroic_launcher, get_heroic_game_list
 from pupgui2.epicutil import is_epic_launcher, get_epic_game_list, get_epic_pinned_runtime, get_epic_runtimes, get_epic_dir_from_install_dir
 from pupgui2.dbusutil import dbus_progress_message
-from pupgui2.util import apply_dark_theme, check_config_file, create_compatibilitytools_folder, get_installed_ctools, remove_ctool
+from pupgui2.util import apply_dark_theme, check_config_file, create_compatibilitytools_folder, format_game_names, get_games_using_ctools, get_installed_ctools, remove_ctool
 from pupgui2.util import install_directory, available_install_directories, get_install_location_from_directory_name
 from pupgui2.util import print_system_information, single_instance, download_awacy_gamelist, is_online, config_advanced_mode, config_github_access_token, config_gitlab_access_token, compat_tool_available, is_valid_launcher_installation
-from pupgui2.lutrisutil import get_lutris_game_list, get_lutris_game_count_for_ctool
+from pupgui2.lutrisutil import get_lutris_game_list, get_lutris_games_for_ctool
 from pupgui2.windowutil import restore_window_geometry, save_window_geometry
 
 class InstallWineThread(QThread):
@@ -263,21 +263,23 @@ class MainWindow(QObject):
             self.compat_tool_index_map += get_steam_acruntime_list(install_loc.get('vdf_dir'), cached=True)
             ct_game_map = get_steam_ct_game_map(install_loc.get('vdf_dir'), self.compat_tool_index_map, cached=True)
             for ct in self.compat_tool_index_map:
-                ct.no_games = len(ct_game_map.get(ct, []))
-                ct.no_games += get_lutris_game_count_for_ctool(list_game, ct.get_install_folder())
+                ct.games = {f'steam:{app.app_id}': app.game_name for app in ct_game_map.get(ct, [])}
+                ct.games.update({f'lutris:{game.slug}:{game.install_dir}': game.name for game in get_lutris_games_for_ctool(list_game, ct.get_install_folder())})
                 ct_name = ct.get_internal_name()
                 if ct_name == global_ctool_name:
                     ct.set_global()  # Set (global) text
                     self.compat_tool_index_map.insert(0, self.compat_tool_index_map.pop(self.compat_tool_index_map.index(ct)))  # Move global ctool to top of list
                 # Runtime length has to be calculated separately as they are not stored in the compat_tool_index_map, runtimes are dependencies of apps and not selected compatibility tools
                 if ct.ct_type == CTType.STEAM_RT:
-                    ct.no_games += len([game for game in steam_app_list if ctool_is_runtime_for_app(game, ct)])
+                    ct.games.update({f'steam:{app.app_id}': app.game_name for app in steam_app_list if ctool_is_runtime_for_app(app, ct)})
+                ct.no_games = len(ct.games)
         # Launcher specific (Heroic): Set number of installed games using compat tool
         elif is_heroic_launcher(install_loc.get('launcher')):
             heroic_dir = os.path.join(os.path.expanduser(install_loc.get('install_dir')), '../..')
             heroic_game_list = get_heroic_game_list(heroic_dir)
             for ct in self.compat_tool_index_map:
-                ct.no_games = len([game for game in heroic_game_list if game.is_installed and ct.displayname in game.wine_info.get('name', '')])
+                ct.games = {f'heroic:{game.app_name}': game.title for game in heroic_game_list if game.is_installed and ct.displayname in game.wine_info.get('name', '')}
+                ct.no_games = len(ct.games)
             
             # Get DXVK/VKD3D installs for Heroic
             dxvk_dir = os.path.join(install_directory(), '../dxvk')
@@ -399,16 +401,14 @@ class MainWindow(QObject):
             dialog.set_selected_compat_tool(compat_tool)
 
     def btn_remove_selcted_clicked(self):
-        ctools_to_remove = []
-        games_using_tools = 0
-        for item in self.ui.listInstalledVersions.selectedItems():
-            ct = self.compat_tool_index_map[self.ui.listInstalledVersions.row(item)]
-            if ct.no_games > 0:
-                games_using_tools += ct.no_games
-            ctools_to_remove.append(ct)
+        ctools_to_remove = [self.compat_tool_index_map[self.ui.listInstalledVersions.row(item)] for item in self.ui.listInstalledVersions.selectedItems()]
+        games_using_tools, game_names = get_games_using_ctools(ctools_to_remove)
 
         if games_using_tools > 0:
-            ret = QMessageBox.question(self.ui, self.tr('Remove compatibility tools?'), self.tr('You are trying to remove compatibility tools\nwhich are in use by {n} games. Continue?').format(n=games_using_tools))
+            text = self.tr('You are trying to remove compatibility tools\nwhich are in use by {n} games. Continue?').format(n=games_using_tools)
+            if game_list := format_game_names(game_names):
+                text += f'\n\n{game_list}'
+            ret = QMessageBox.question(self.ui, self.tr('Remove compatibility tools?'), text)
             if ret == QMessageBox.StandardButton.No:
                 return
 

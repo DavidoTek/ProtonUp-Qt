@@ -118,6 +118,7 @@ class BasicCompatTool:
 
     def __init__(self, displayname, install_dir, install_folder, ct_type = CTType.UNKNOWN) -> None:
         self.displayname = displayname
+        self.games: dict[str, str] = {}  # unique game key -> game name
         self.install_dir = install_dir
         self.install_folder = install_folder
         self.ct_type = ct_type
