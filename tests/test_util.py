@@ -20,7 +20,7 @@ from pytest_mock import MockerFixture
 from pupgui2.util import *
 from pupgui2.constants import APP_THEMES, HOME_DIR, POSSIBLE_INSTALL_LOCATIONS, AWACY_GAME_LIST_URL
 from pupgui2.constants import LOCAL_AWACY_GAME_LIST, GITLAB_API, GITHUB_API, PROTONUPQT_GITHUB_URL
-from pupgui2.datastructures import SteamApp, LutrisGame, HeroicGame, Launcher, SteamUser
+from pupgui2.datastructures import BasicCompatTool, SteamApp, LutrisGame, HeroicGame, Launcher, SteamUser
 
 
 github_api_ratelimit_url: str = 'https://api.github.com/rate_limit/'
@@ -983,3 +983,45 @@ def test_extract_zip_overwrites_existing_files(fs: FakeFilesystem) -> None:
     assert extract_zip(zip_path, extract_path) is True
     with open(os.path.join(extract_path, 'tool/readonly.txt'), 'rb') as f:
         assert f.read() == b'new content'
+
+
+@pytest.mark.parametrize(
+    'game_names, expected', [
+        pytest.param([], '', id = 'No games'),
+        pytest.param(['', ''], '…', id = 'Only unnamed games'),
+        pytest.param(['Portal 2', 'Hades'], 'Hades\nPortal 2', id = 'Sorted'),
+        pytest.param(['b game', 'A game', 'Portal 2', 'A game'], 'A game\nA game\nb game\nPortal 2', id = 'Case-insensitive, same name listed per game'),
+        pytest.param(['Hades', ''], 'Hades\n…', id = 'Unnamed game'),
+        pytest.param([f'Game {i:02}' for i in range(12)], '\n'.join([f'Game {i:02}' for i in range(10)] + ['…']), id = 'More than max_names'),
+        pytest.param([f'Game {i:02}' for i in range(10)], '\n'.join(f'Game {i:02}' for i in range(10)), id = 'Exactly max_names'),
+    ]
+)
+def test_format_game_names(game_names: list[str], expected: str) -> None:
+
+    """ Test that format_game_names lists game names sorted, one per line, and marks games left out with '…'. """
+
+    assert format_game_names(game_names) == expected
+
+
+def make_ctool(no_games: int, games: dict[str, str]) -> BasicCompatTool:
+    ct = BasicCompatTool('tool', '', '')
+    ct.no_games = no_games
+    ct.games = games
+    return ct
+
+
+@pytest.mark.parametrize(
+    'ctools, expected', [
+        pytest.param([], (0, []), id = 'Nothing selected'),
+        pytest.param([make_ctool(0, {}), make_ctool(-1, {})], (0, []), id = 'Unused and uncounted tools'),
+        pytest.param([make_ctool(1, {'steam:440': 'Team Fortress 2'}), make_ctool(1, {'steam:440': 'Team Fortress 2'})], (1, ['Team Fortress 2']), id = 'Same game on two tools'),
+        pytest.param([make_ctool(1, {'steam:1': 'Doom'}), make_ctool(1, {'lutris:doom:/games/doom': 'Doom'})], (2, ['Doom', 'Doom']), id = 'Two games with the same name'),
+        pytest.param([make_ctool(3, {}), make_ctool(3, {})], (3, []), id = 'Count only, no pinned runtime (Epic)'),
+        pytest.param([make_ctool(3, {}), make_ctool(0, {})], (3, []), id = 'Count only, pinned runtime (Epic)'),
+    ]
+)
+def test_get_games_using_ctools(ctools: list[BasicCompatTool], expected: tuple[int, list[str]]) -> None:
+
+    """ Test that get_games_using_ctools counts a game once even if it uses several of the tools, and takes the largest count of tools that only know a count. """
+
+    assert get_games_using_ctools(ctools) == expected
