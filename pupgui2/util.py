@@ -476,7 +476,7 @@ def sort_compatibility_tool_names(unsorted: list[str], reverse=False) -> list[st
     for i, ver in enumerate(unsorted, start=1):
         if ver.startswith('GE-Proton'):
             ver_keys.append((100+i, ver))
-        elif 'SteamTinkerLaunch' in ver:
+        elif 'SteamTinkerLaunch' in ver or 'TinkerGame' in ver:
             ver_keys.append((100+i, ver))
         elif 'Proton-' in ver:
             try:
