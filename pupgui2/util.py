@@ -805,18 +805,23 @@ def fetch_project_release_data(release_url: str, release_format: str, rs: reques
     release: dict = rs.get(url).json()
     values: dict = { 'version': release['tag_name'], 'date': release[date_key].split('T')[0] }
 
+    download_name: str = ''
+    checksums: dict[str, str] = {}
     for asset in get_assets_from_release(release_url, release):
         if asset_url := get_download_url_from_asset(release_url, asset, release_format, asset_condition=asset_condition):
             values['download'] = asset_url
             values['size'] = asset.get('size', None)
+            download_name = asset.get('name', '')
 
-        if bool(checksum_suffix) and not 'checksum' in values:
-            checksum_url = get_download_url_from_asset(release_url, asset, release_format=checksum_suffix, asset_condition=checksum_condition)
+        if bool(checksum_suffix):
+            if checksum_url := get_download_url_from_asset(release_url, asset, release_format=checksum_suffix, asset_condition=checksum_condition):
+                checksums[asset.get('name', '').removesuffix(checksum_suffix).rstrip('.')] = checksum_url
 
-            if not bool(checksum_url):
-                continue
-            
-            values['checksum'] = checksum_url
+    # A release can ship several matching archives (e.g. GE-Proton11-18 has 'GE-Proton11-18.tar.gz' and
+    # 'GE-Proton11-18-x86_64.tar.gz'), each with its own checksum file, so use the one for the chosen download
+    if checksums:
+        download_stem = download_name.removesuffix(release_format).rstrip('.')
+        values['checksum'] = checksums.get(download_stem, next(iter(checksums.values())))
 
     return values
 

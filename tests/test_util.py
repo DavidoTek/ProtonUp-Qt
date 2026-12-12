@@ -983,3 +983,38 @@ def test_extract_zip_overwrites_existing_files(fs: FakeFilesystem) -> None:
     assert extract_zip(zip_path, extract_path) is True
     with open(os.path.join(extract_path, 'tool/readonly.txt'), 'rb') as f:
         assert f.read() == b'new content'
+
+
+@pytest.mark.parametrize('arch, expected_asset', [
+    pytest.param('x86_64', 'GE-Proton11-18', id='x86_64'),
+    pytest.param('aarch64', 'GE-Proton11-18-aarch64', id='aarch64'),
+])
+def test_fetch_project_release_data_checksum_matches_download(responses: RequestsMock, arch: str, expected_asset: str) -> None:
+
+    """
+    Test that fetch_project_release_data returns the checksum file of the chosen download when a release has several matching archives.
+    """
+
+    release_url = f'{GITHUB_API}/repos/GloriousEggroll/proton-ge-custom/releases'
+    download_url = 'https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-18'
+    asset_names = [
+        'GE-Proton11-18-aarch64.sha512sum',
+        'GE-Proton11-18-aarch64.tar.gz',
+        'GE-Proton11-18-x86_64.sha512sum',
+        'GE-Proton11-18-x86_64.tar.gz',
+        'GE-Proton11-18.sha512sum',
+        'GE-Proton11-18.tar.gz',
+    ]
+
+    responses.get(f'{release_url}/tags/GE-Proton11-18', json={
+        'tag_name': 'GE-Proton11-18',
+        'published_at': '2026-12-11T12:00:00Z',
+        'assets': [{ 'name': name, 'browser_download_url': f'{download_url}/{name}', 'size': 1 } for name in asset_names],
+    })
+
+    # Same as ctmod_00protonge's asset condition
+    is_arch = lambda asset: ('aarch64' in asset['browser_download_url']) == (arch == 'aarch64')
+    result = fetch_project_release_data(release_url, 'tar.gz', requests.Session(), tag='GE-Proton11-18', checksum_suffix='.sha512sum', asset_condition=is_arch, checksum_condition=is_arch)
+
+    assert result['download'] == f'{download_url}/{expected_asset}.tar.gz'
+    assert result['checksum'] == f'{download_url}/{expected_asset}.sha512sum'
