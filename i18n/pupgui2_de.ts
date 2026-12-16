@@ -14,7 +14,7 @@
         <location filename="../pupgui2/resources/ctmods/ctmod_steamplaynone.py" line="69"/>
         <location filename="../pupgui2/resources/ctmods/ctmod_z0dxvk.py" line="75"/>
         <source>Download Error!</source>
-        <translation type="unfinished"></translation>
+        <translation>Fehler beim Herunterladen!</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_00protonge.py" line="77"/>
@@ -24,7 +24,9 @@
         <source>Failed to download tool &apos;{CT_NAME}&apos;!
 
 Reason: {EXCEPTION}</source>
-        <translation type="unfinished"></translation>
+        <translation>Fehler beim herunterladen des Tools &apos;{CT_NAME}&apos;!
+
+Grund: {EXCEPTION}</translation>
     </message>
 </context>
 <context>
@@ -223,7 +225,7 @@ Abbrechen und beenden?</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_mainwindow.ui" line="206"/>
         <source>Show game list</source>
-        <translation>Spieleliste</translation>
+        <translation>Spieleliste anzeigen</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_mainwindow.ui" line="213"/>
@@ -277,12 +279,12 @@ Abbrechen und beenden?</translation>
         <location filename="../pupgui2/resources/ui/pupgui2_ctbatchupdatedialog.ui" line="20"/>
         <location filename="../pupgui2/resources/ui/pupgui2_ctbatchupdatedialog.ui" line="105"/>
         <source>Batch Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Sammelaktualisierung</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctbatchupdatedialog.ui" line="29"/>
         <source>Migrate games using the current compatibility tool to the one specified below.</source>
-        <translation type="unfinished"></translation>
+        <translation>Spiele vom bisherigen auf das unten angegebene Kompatibilitätstool migrieren.</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctbatchupdatedialog.ui" line="41"/>
@@ -357,7 +359,7 @@ Sie haben {APP_VERSION}, aber {newest_version} ist verfügbar.</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_aboutdialog.ui" line="40"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;GUI for installing/updating Wine- and Proton-based compatibility tools.&lt;br/&gt;Inspired by/partly based on AUNaseef&apos;s protonup.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Anwendung zur Installation von Wine- und Proton-basierten Kompatibilitätstools.&lt;br/&gt;Inspiriert durch/teilweise basierend auf AUNaseef&apos;s protonup.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;p&gt;Anwendung zur Installation von Wine- und Proton-basierten Kompatibilitätstools.&lt;br&gt;Inspiriert durch/teilweise basierend auf AUNaseef&apos;s protonup.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_aboutdialog.ui" line="97"/>
@@ -377,7 +379,7 @@ Sie haben {APP_VERSION}, aber {newest_version} ist verfügbar.</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_aboutdialog.ui" line="157"/>
         <source>Edit Git access tokens</source>
-        <translation>Git API Zugriffstoken</translation>
+        <translation>Git-API-Zugriffstoken bearbeiten</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_aboutdialog.ui" line="182"/>
@@ -388,8 +390,8 @@ Sie haben {APP_VERSION}, aber {newest_version} ist verfügbar.</translation>
         <location filename="../pupgui2/resources/ui/pupgui2_aboutdialog.ui" line="202"/>
         <source>Adds a shortcut to open ProtonUp-Qt from your Steam library.
 To remove the shortcut, open Steam and select &quot;remove non-Steam game from your library&quot;.</source>
-        <translation type="unfinished">Fügt eine Verknüpfung zu ProtonUp-Qt zur Steam Bibliothek hinzu.
-Die Verknüpfung kann unter Steam entfernt werden: &quot;Steam-fremdes Spiel entfernen&quot;.</translation>
+        <translation>Fügt eine Verknüpfung hinzu, um ProtonUp-Qt direkt aus Ihrer Steam-Bibliothek zu öffnen.
+Um die Verknüpfung zu entfernen, öffnen Sie Steam und wählen Sie „Steam-fremdes Spiel aus Bibliothek entfernen“.</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_aboutdialog.ui" line="206"/>
@@ -429,7 +431,7 @@ Die Verknüpfung kann unter Steam entfernt werden: &quot;Steam-fremdes Spiel ent
     <message>
         <location filename="../pupgui2/pupgui2ctbatchupdatedialog.py" line="49"/>
         <source>Warning: Close the Steam Client beforehand.</source>
-        <translation type="unfinished"></translation>
+        <translation>Warnung: Schließe zuerst den Steam-Client.</translation>
     </message>
 </context>
 <context>
@@ -481,7 +483,7 @@ Die Verknüpfung kann unter Steam entfernt werden: &quot;Steam-fremdes Spiel ent
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctinfodialog.ui" line="264"/>
         <source>Batch Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Sammelaktualisierung</translation>
     </message>
     <message>
         <source>Batch update</source>
@@ -591,7 +593,7 @@ Die Verknüpfung kann unter Steam entfernt werden: &quot;Steam-fremdes Spiel ent
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="81"/>
         <source>Anticheat</source>
-        <translation>Anticheat</translation>
+        <translation>Anti-Cheat</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="93"/>
@@ -734,7 +736,7 @@ Typ: {wine_type}</translation>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="230"/>
         <source>Install Date is Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>Installationsdatum ist unbekannt</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="274"/>
@@ -744,7 +746,7 @@ Typ: {wine_type}</translation>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="283"/>
         <source>Double-click to open in browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Doppelklicken, um im Browser zu öffnen</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="319"/>
@@ -813,7 +815,7 @@ Entwicklung: {trending}</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_gamelistdialog.ui" line="105"/>
         <source>Shortcut Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Verknüpfungs-Editor</translation>
     </message>
     <message>
         <location filename="../pupgui2/pupgui2gamelistdialog.py" line="299"/>
@@ -867,7 +869,7 @@ Entwicklung: {trending}</translation>
     <message>
         <location filename="../pupgui2/pupgui2installdialog.py" line="108"/>
         <source>Load more...</source>
-        <translation type="unfinished"></translation>
+        <translation>Weitere laden&#xa0;…</translation>
     </message>
 </context>
 <context>
@@ -895,27 +897,27 @@ Entwicklung: {trending}</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="17"/>
         <source>Steam Shortcut Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Steam-Verknüpfungs-Editor</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="57"/>
         <source>Add a new shortcut</source>
-        <translation type="unfinished"></translation>
+        <translation>Neue Verknüpfung hinzufügen</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="60"/>
         <source>Add new</source>
-        <translation type="unfinished"></translation>
+        <translation>Neue hinzufügen</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="67"/>
         <source>Click on a row, then click here to remove a shortcut</source>
-        <translation type="unfinished"></translation>
+        <translation>Auf eine Zeile klicken und dann hier klicken, um eine Verknüpfung zu entfernen</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="70"/>
         <source>Remove selected</source>
-        <translation type="unfinished">Auswahl löschen</translation>
+        <translation>Auswahl löschen</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="77"/>
@@ -930,7 +932,7 @@ Entwicklung: {trending}</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="87"/>
         <source>Save changes and delete marked shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Änderungen speichern und markierte Verknüpfungen löschen</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="90"/>
@@ -940,7 +942,7 @@ Entwicklung: {trending}</translation>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="97"/>
         <source>Close without saving changes or deleting shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Schließen ohne Änderungen zu speichern oder Verknüpfungen zu löschen</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_shortcutdialog.ui" line="100"/>
@@ -953,7 +955,7 @@ Entwicklung: {trending}</translation>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_00protonge.py" line="22"/>
         <source>Steam compatibility tool for running Windows games with improvements over Valve&apos;s default Proton.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Use this when you don&apos;t know what to choose.&lt;/b&gt;</source>
-        <translation>Steam Kompatibilitätstool für Windows-Spiele mit Verbesserungen gegenüber Valve&apos;s Proton.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Verwende dies, wenn du dir nicht sicher bist.&lt;/b&gt;</translation>
+        <translation>Steam-Kompatibilitätstool zum Ausführen von Windows-Spielen mit Verbesserungen gegenüber Valves Standard-Proton.&lt;br&gt;&lt;br&gt;&lt;b&gt;Verwenden Sie dies, wenn Sie nicht wissen, was Sie wählen sollen.&lt;/b&gt;</translation>
     </message>
 </context>
 <context>
@@ -1031,7 +1033,7 @@ Entwicklung: {trending}</translation>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_northstarproton.py" line="17"/>
         <source>Proton build based on TKG&apos;s proton-tkg to run the Northstar client + TitanFall 2. By cyrv6737.&lt;br/&gt;&lt;br/&gt;&lt;b style=&quot;color:orange;&quot;&gt;Read the following before proceeding&lt;/b&gt;:&lt;br/&gt;&lt;a href=&quot;https://github.com/R2NorthstarTools/NorthstarProton&quot;&gt;https://github.com/R2NorthstarTools/NorthstarProton&lt;/a&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Proton-Build auf Basis von TKGs proton-tkg zum Ausführen des Northstar-Clients und von Titanfall 2. Von cyrv6737.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:orange;&quot;&gt;Bitte vor dem Fortfahren lesen&lt;/b&gt;:&lt;br&gt;&lt;a href=&quot;https://github.com/R2NorthstarTools/NorthstarProton&quot;&gt;https://github.com/R2NorthstarTools/NorthstarProton&lt;/a&gt;</translation>
     </message>
 </context>
 <context>
@@ -1046,7 +1048,14 @@ Entwicklung: {trending}</translation>
         &lt;br/&gt;
         * &lt;b&gt;x86_64_v3&lt;/b&gt;: For CPUs that support AVX2 and up
         </source>
-        <translation type="unfinished"></translation>
+        <translation>
+        Steam-Kompatibilitätstool der Linux-Distribution CachyOS zum Ausführen von Windows-Spielen
+        mit Verbesserungen gegenüber Valves Standard-Proton. Wählen Sie die Variante passend zu Ihrer CPU.
+        &lt;br&gt;&lt;br&gt;
+        - &lt;b&gt;x86_64&lt;/b&gt;: Funktioniert auf jeder x86_64-CPU
+        &lt;br&gt;
+        - &lt;b&gt;x86_64_v3&lt;/b&gt;: Für CPUs, die AVX2 und neuer unterstützen
+        </translation>
     </message>
 </context>
 <context>
@@ -1065,10 +1074,10 @@ Entwicklung: {trending}</translation>
 &lt;br/&gt;
 &lt;br/&gt;
 This build is based on &lt;b&gt;Wine Master&lt;/b&gt;.</source>
-        <translation>Eigener Proton Build für Windows-Spiele, erstellt mit dem Wine-Tkg Buildsystem.
-&lt;br/&gt;
-&lt;br/&gt;
-Basierend auf &lt;b&gt;Wine Master&lt;/b&gt;.</translation>
+        <translation>Angepasster Proton-Build zum Ausführen von Windows-Spielen, erstellt mit dem Wine-tkg-Build-System.
+&lt;br&gt;
+&lt;br&gt;
+Dieser Build basiert auf &lt;b&gt;Wine Master&lt;/b&gt;.</translation>
     </message>
 </context>
 <context>
@@ -1104,7 +1113,7 @@ Basierend auf &lt;b&gt;Wine Master&lt;/b&gt;.</translation>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_rtspgeproton.py" line="15"/>
         <source>Fork of GE-Proton with enhanced Windows Media Foundation support.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fork von GE-Proton mit erweiterter Unterstützung für Windows Media Foundation.</translation>
     </message>
 </context>
 <context>
@@ -1112,7 +1121,7 @@ Basierend auf &lt;b&gt;Wine Master&lt;/b&gt;.</translation>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamplaynone.py" line="21"/>
         <source>Run Linux games as is, even if Valve recommends Proton for a game.&lt;br/&gt;Created by Scrumplex.&lt;br/&gt;&lt;br/&gt;Useful for Steam Deck.&lt;br/&gt;&lt;br/&gt;Note: The internal name has been changed from &lt;b&gt;none&lt;/b&gt; to &lt;b&gt;Steam-Play-None&lt;/b&gt;!</source>
-        <translation>Spiele für Linux ausführen, auch wenn Value Proton empfiehlt.&lt;br/&gt;Erstellt von Scrumplex.&lt;br/&gt;&lt;br/&gt;Nützlich für das Steam Deck.&lt;br/&gt;&lt;br/&gt;Hinweis: Der interne Name des Tools ist &lt;b&gt;Steam-Play-None&lt;/b&gt;!</translation>
+        <translation>Linux-Spiele unverändert ausführen, selbst wenn Valve für ein Spiel Proton empfiehlt.&lt;br&gt;Erstellt von Scrumplex.&lt;br&gt;&lt;br&gt;Nützlich für das Steam Deck.&lt;br&gt;&lt;br&gt;Hinweis: Der interne Name wurde von &lt;b&gt;none&lt;/b&gt; in &lt;b&gt;Steam-Play-None&lt;/b&gt; geändert!</translation>
     </message>
 </context>
 <context>
@@ -1142,11 +1151,11 @@ More information is available on the SteamTinkerLaunch Installation wiki page.
 SteamTinkerLaunch has a number of &lt;b&gt;Optional Dependencies&lt;/b&gt; which have to be installed separately for extra functionality. Please see the Optional Dependencies section
 of the SteamTinkerLaunch Installation guide on its GitHub page.</source>
         <translation>
-Linux Werkzeug für den Steam Client, welches einfache Konfiguration für Spielwerkzeuge für Proton- und native Spiele erlaubt.
-&lt;br/&gt;&lt;br/&gt;
-Auf dem &lt;b&gt;Steam Deck&lt;/b&gt; werden relevante Abhängigkeiten automatisch installiert. Am PC müssen &lt;b&gt;folgende Abhängigkeiten manuell installiert werden&lt;/b&gt;:
+Linux-Wrapper-Tool für den Steam-Client, das eine einfache grafische Konfiguration von Spiel-Tools für Proton- und native Linux-Spiele ermöglicht.
+&lt;br&gt;&lt;br&gt;
+Auf dem &lt;b&gt;Steam Deck&lt;/b&gt; werden relevante Abhängigkeiten automatisch installiert. Falls Sie kein Steam Deck verwenden, &lt;b&gt;stellen Sie sicher, dass folgende Abhängigkeiten installiert sind&lt;/b&gt;:
 &lt;ul&gt;
-  &lt;li&gt;awk (or gawk)&lt;/li&gt;
+  &lt;li&gt;awk (oder gawk)&lt;/li&gt;
   &lt;li&gt;bash&lt;/li&gt;
   &lt;li&gt;git&lt;/li&gt;
   &lt;li&gt;pgrep&lt;/li&gt;
@@ -1157,11 +1166,11 @@ Auf dem &lt;b&gt;Steam Deck&lt;/b&gt; werden relevante Abhängigkeiten automatis
   &lt;li&gt;xrandr&lt;/li&gt;
   &lt;li&gt;xwininfo&lt;/li&gt;
   &lt;li&gt;xxd&lt;/li&gt;
-  &lt;li&gt;Yad &gt;= &lt;b&gt;v7.2&lt;/b&gt;&lt;/li&gt;
+  &lt;li&gt;Yad &amp;gt;= &lt;b&gt;v7.2&lt;/b&gt;&lt;/li&gt;
 &lt;/ul&gt;
-Weitere Informationen sind auf dem SteamTinkerLaunch Wiki verfügbar.
-&lt;br/&gt;&lt;br/&gt;
-SteamTinkerLaunch hat einige &lt;b&gt;optionale Abhängigkeiten&lt;/b&gt;, welche für zusätzliche Funktionalität separat installiert werden müssen. Schauen Sie sich die Sektion &quot;Optional Dependencies&quot; im Wiki auf GitHub an.</translation>
+Weitere Informationen finden Sie auf der Installationsseite im SteamTinkerLaunch-Wiki.
+&lt;br&gt;&lt;br&gt;
+SteamTinkerLaunch verfügt über eine Reihe &lt;b&gt;optionaler Abhängigkeiten&lt;/b&gt;, die für zusätzliche Funktionen separat installiert werden müssen. Weitere Details finden Sie im Abschnitt „Optional Dependencies“ der SteamTinkerLaunch-Installationsanleitung auf der zugehörigen GitHub-Seite.</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="205"/>
@@ -1219,9 +1228,9 @@ Sie können die vorhandene Installation entfernen, falls ProtonUp-Qt Schreibzugr
         <source>By default, ProtonUp-Qt will add SteamTinkerLaunch to all available Shell paths. This makes it easier to use with native Linux games. It also enables SteamTinkerLaunch commands from anywhere in the command line.
 
 Some users may not want this functionality. Do you want to continue installing SteamTinkerLaunch?</source>
-        <translation>Standardmäßig füht ProtonUp-Qt SteamTinkerLaunch zu allen Shell PATHs hinzu. Dies vereinfacht die Nutzung mit Linux-nativen Spielen. Außerdem kann SteamTinkerLaunch einfacher mit der Konsole ausgeführt werden.
+        <translation>Standardmäßig fügt ProtonUp-Qt SteamTinkerLaunch zu allen verfügbaren Shell-Pfaden hinzu. Dies vereinfacht die Verwendung mit nativen Linux-Spielen und ermöglicht zudem das Ausführen von SteamTinkerLaunch-Befehlen von überall in der Befehlszeile.
 
-Einige Nutzer möchten dies ggf. nicht. Möchten Sie mit der Installation von SteamTinkerLaunch fortfahren?</translation>
+Einige Nutzer möchten diese Funktion möglicherweise nicht. Möchten Sie mit der Installation von SteamTinkerLaunch fortfahren?</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_steamtinkerlaunch.py" line="352"/>
@@ -1258,13 +1267,13 @@ More information is available on the SteamTinkerLaunch Installation wiki page.
 SteamTinkerLaunch has a number of &lt;b&gt;Optional Dependencies&lt;/b&gt; which have to be installed separately for extra functionality. Please see the Optional Dependencies section
 of the SteamTinkerLaunch Installation guide on its GitHub page.</source>
         <translation>
-&lt;b&gt;Git Veröffentlichung - Könnte instabil sein!&lt;/b&gt;
-&lt;br/&gt;&lt;br/&gt;
-Linux Werkzeug für den Steam Client, welches einfache Konfiguration für Spielwerkzeuge für Proton- und native Spiele erlaubt.
-&lt;br/&gt;&lt;br/&gt;
-Auf dem &lt;b&gt;Steam Deck&lt;/b&gt; werden relevante Abhängigkeiten automatisch installiert. Am PC müssen &lt;b&gt;folgende Abhängigkeiten manuell installiert werden&lt;/b&gt;:
+&lt;b&gt;Git-Veröffentlichung – Möglicherweise instabil&lt;/b&gt;
+&lt;br&gt;&lt;br&gt;
+Linux-Wrapper-Tool für den Steam-Client, das eine einfache grafische Konfiguration von Spiel-Tools für Proton- und native Linux-Spiele ermöglicht.
+&lt;br&gt;&lt;br&gt;
+Auf dem &lt;b&gt;Steam Deck&lt;/b&gt; werden relevante Abhängigkeiten automatisch installiert. Falls Sie kein Steam Deck verwenden, &lt;b&gt;stellen Sie sicher, dass folgende Abhängigkeiten installiert sind&lt;/b&gt;:
 &lt;ul&gt;
-  &lt;li&gt;awk (or gawk)&lt;/li&gt;
+  &lt;li&gt;awk (oder gawk)&lt;/li&gt;
   &lt;li&gt;bash&lt;/li&gt;
   &lt;li&gt;git&lt;/li&gt;
   &lt;li&gt;pgrep&lt;/li&gt;
@@ -1275,11 +1284,11 @@ Auf dem &lt;b&gt;Steam Deck&lt;/b&gt; werden relevante Abhängigkeiten automatis
   &lt;li&gt;xrandr&lt;/li&gt;
   &lt;li&gt;xwininfo&lt;/li&gt;
   &lt;li&gt;xxd&lt;/li&gt;
-  &lt;li&gt;Yad &gt;= &lt;b&gt;v7.2&lt;/b&gt;&lt;/li&gt;
+  &lt;li&gt;Yad &amp;gt;= &lt;b&gt;v7.2&lt;/b&gt;&lt;/li&gt;
 &lt;/ul&gt;
-Weitere Informationen sind auf dem SteamTinkerLaunch Wiki verfügbar.
-&lt;br/&gt;&lt;br/&gt;
-SteamTinkerLaunch hat einige &lt;b&gt;optionale Abhängigkeiten&lt;/b&gt;, welche für zusätzliche Funktionalität separat installiert werden müssen. Schauen Sie sich die Sektion &quot;Optional Dependencies&quot; im Wiki auf GitHub an.</translation>
+Weitere Informationen finden Sie auf der Installationsseite im SteamTinkerLaunch-Wiki.
+&lt;br&gt;&lt;br&gt;
+SteamTinkerLaunch verfügt über eine Reihe &lt;b&gt;optionaler Abhängigkeiten&lt;/b&gt;, die für zusätzliche Funktionen separat installiert werden müssen. Weitere Details finden Sie im Abschnitt „Optional Dependencies“ der SteamTinkerLaunch-Installationsanleitung auf der zugehörigen GitHub-Seite.</translation>
     </message>
 </context>
 <context>
@@ -1287,7 +1296,7 @@ SteamTinkerLaunch hat einige &lt;b&gt;optionale Abhängigkeiten&lt;/b&gt;, welch
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_vkd3dlutris.py" line="14"/>
         <source>Fork of Wine&apos;s VKD3D which aims to implement the full Direct3D 12 API on top of Vulkan (Lutris Release).&lt;br/&gt;&lt;br/&gt;https://github.com/lutris/docs/blob/master/HowToDXVK.md</source>
-        <translation>Fork von Wine&apos;s VKD3D, welches die ganze Direct3D 12 API auf Vulkan implementiert (Lutris Veröffentlichung).&lt;br/&gt;&lt;br/&gt;https://github.com/lutris/docs/blob/master/HowToDXVK.md</translation>
+        <translation>Fork von Wines VKD3D, der darauf abzielt, die vollständige Direct3D-12-API auf Basis von Vulkan zu implementieren (Lutris-Release).&lt;br&gt;&lt;br&gt;https://github.com/lutris/docs/blob/master/HowToDXVK.md</translation>
     </message>
 </context>
 <context>
@@ -1295,7 +1304,7 @@ SteamTinkerLaunch hat einige &lt;b&gt;optionale Abhängigkeiten&lt;/b&gt;, welch
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_vkd3dproton.py" line="19"/>
         <source>Fork of Wine&apos;s VKD3D which aims to implement the full Direct3D 12 API on top of Vulkan (Valve Release).&lt;br/&gt;&lt;br/&gt;https://github.com/lutris/docs/blob/master/HowToDXVK.md</source>
-        <translation>Fork von Wine&apos;s VKD3D, welches die ganze Direct3D 12 API auf Vulkan implementiert (Valve Veröffentlichung).&lt;br/&gt;&lt;br/&gt;https://github.com/lutris/docs/blob/master/HowToDXVK.md</translation>
+        <translation>Fork von Wines VKD3D, der darauf abzielt, die vollständige Direct3D-12-API auf Basis von Vulkan zu implementieren (Valve-Release).&lt;br&gt;&lt;br&gt;https://github.com/lutris/docs/blob/master/HowToDXVK.md</translation>
     </message>
 </context>
 <context>
@@ -1307,7 +1316,7 @@ SteamTinkerLaunch hat einige &lt;b&gt;optionale Abhängigkeiten&lt;/b&gt;, welch
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_winetkg_valve_otherdistro.py" line="15"/>
         <source>Custom Wine build for running Windows games, built with the Wine-tkg build system based on &lt;b&gt;Valve Wine bleeding_edge&lt;/b&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Angepasster Wine-Build zum Ausführen von Windows-Spielen, erstellt mit dem Wine-tkg-Build-System auf Basis von &lt;b&gt;Valve Wine bleeding_edge&lt;/b&gt;.</translation>
     </message>
 </context>
 <context>
@@ -1319,7 +1328,7 @@ SteamTinkerLaunch hat einige &lt;b&gt;optionale Abhängigkeiten&lt;/b&gt;, welch
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_winetkg_winemaster.py" line="15"/>
         <source>Custom Wine build for running Windows games, built with the Wine-tkg build system (Ubuntu CI) based on &lt;b&gt;Wine Master&lt;/b&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Angepasster Wine-Build zum Ausführen von Windows-Spielen, erstellt mit dem Wine-tkg-Build-System (Ubuntu-CI) auf Basis von &lt;b&gt;Wine Master&lt;/b&gt;.</translation>
     </message>
 </context>
 <context>
@@ -1331,7 +1340,7 @@ SteamTinkerLaunch hat einige &lt;b&gt;optionale Abhängigkeiten&lt;/b&gt;, welch
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_z0dxvk.py" line="22"/>
         <source>Vulkan based implementation of Direct3D 8, 9, 10, and 11 for Linux/Wine.&lt;br/&gt;&lt;br/&gt;https://github.com/lutris/docs/blob/master/HowToDXVK.md</source>
-        <translation type="unfinished"></translation>
+        <translation>Vulkan-basierte Implementierung von Direct3D 8, 9, 10 und 11 für Linux/Wine.&lt;br&gt;&lt;br&gt;https://github.com/lutris/docs/blob/master/HowToDXVK.md</translation>
     </message>
 </context>
 <context>
@@ -1343,7 +1352,7 @@ SteamTinkerLaunch hat einige &lt;b&gt;optionale Abhängigkeiten&lt;/b&gt;, welch
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_z1dxvkasync.py" line="16"/>
         <source>Vulkan based implementation of Direct3D 8, 9, 10, and 11 for Linux/Wine with gplasync patch by Ph42oN.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Warning: Use only with singleplayer games!&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Vulkan-basierte Implementierung von Direct3D 8, 9, 10 und 11 für Linux/Wine mit dem gplasync-Patch von Ph42oN.&lt;br&gt;&lt;br&gt;&lt;b&gt;Warnung: Nur für Einzelspieler-Spiele verwenden!&lt;/b&gt;</translation>
     </message>
 </context>
 <context>
@@ -1355,7 +1364,7 @@ SteamTinkerLaunch hat einige &lt;b&gt;optionale Abhängigkeiten&lt;/b&gt;, welch
     <message>
         <location filename="../pupgui2/resources/ctmods/ctmod_z2dxvknightly.py" line="19"/>
         <source>Nightly version of DXVK (master branch), a Vulkan based implementation of Direct3D 8, 9, 10 and 11 for Linux/Wine.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Warning: Nightly version is unstable, use with caution!&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Nightly-Version von DXVK (Master-Branch), einer Vulkan-basierten Implementierung von Direct3D 8, 9, 10 und 11 für Linux/Wine.&lt;br&gt;&lt;br&gt;&lt;b&gt;Warnung: Die Nightly-Version ist instabil – mit Vorsicht verwenden!&lt;/b&gt;</translation>
     </message>
 </context>
 <context>
@@ -1419,12 +1428,12 @@ Siehe https://github.com/DavidoTek/ProtonUp-Qt/issues/161#issuecomment-135820008
     <message>
         <location filename="../pupgui2/util.py" line="574"/>
         <source>Warning: GitLab API rate limit exceeded!</source>
-        <translation type="unfinished"></translation>
+        <translation>Warnung: Ratenlimit der GitLab-API überschritten!</translation>
     </message>
     <message>
         <location filename="../pupgui2/util.py" line="575"/>
         <source>GitLab API rate limite exceeded. You may want to wait a while or specify a GitLab API key generated for this GitLab instance if you have one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ratenlimit der GitLab-API überschritten. Bitte warten Sie eine Weile oder geben Sie einen für diese GitLab-Instanz generierten API-Schlüssel an, falls Sie einen haben.</translation>
     </message>
     <message>
         <location filename="../pupgui2/util.py" line="923"/>
@@ -1443,7 +1452,11 @@ Siehe https://github.com/DavidoTek/ProtonUp-Qt/issues/161#issuecomment-135820008
 {DEP_ENUM}
 
 Will continue the installation anyway.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sie benötigen folgende Abhängigkeiten für {CT_NAME}:
+
+{DEP_ENUM}
+
+Die Installation wird trotzdem fortgesetzt.</translation>
     </message>
 </context>
 </TS>
