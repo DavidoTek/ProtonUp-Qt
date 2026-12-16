@@ -4,8 +4,8 @@ import os
 
 from pyfakefs.fake_filesystem import FakeFilesystem
 
-from pupgui2.steamutil import calc_shortcut_app_id, is_valid_steam_install, _iter_steam_appinfo, update_steamapp_info
-from pupgui2.constants import HOME_DIR, POSSIBLE_INSTALL_LOCATIONS
+from pupgui2.steamutil import calc_shortcut_app_id, is_valid_steam_install, _iter_steam_appinfo, update_steamapp_info, install_steam_library_shortcut
+from pupgui2.constants import HOME_DIR, POSSIBLE_INSTALL_LOCATIONS, APP_ICON_FILE
 from pupgui2.datastructures import SteamApp, RuntimeType, SteamDeckCompatEnum
 
 
@@ -253,3 +253,19 @@ def test_update_steamapp_info(monkeypatch: pytest.MonkeyPatch, appinfo_format: s
     assert result[2805730].game_name == 'Proton 9.0'
     assert result[2805730].ctool_name == 'proton_9'
     assert result[2805730].ctool_from_oslist == 'windows'
+
+
+def test_install_steam_library_shortcut_no_userdata(fs: FakeFilesystem) -> None:
+
+    """
+    Given a compatibility tools folder that has no Steam userdata folder next to it (e.g. a Lutris runners folder),
+    When trying to add the ProtonUp-Qt shortcut,
+    Then it should return 1 (error) instead of reporting success.
+    """
+
+    install_dir: str = os.path.join(HOME_DIR, '.var/app/net.lutris.Lutris/data/lutris/runners/wine/')
+
+    fs.create_dir(install_dir)
+    fs.create_file(APP_ICON_FILE)
+
+    assert install_steam_library_shortcut(install_dir) == 1

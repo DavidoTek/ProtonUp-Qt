@@ -13,7 +13,7 @@ from pupgui2.pupgui2gitaccesstokendialog import PupguiGitAccessTokenDialog
 from pupgui2.steamutil import install_steam_library_shortcut
 from pupgui2.util import config_theme, apply_dark_theme, config_advanced_mode
 from pupgui2.util import open_webbrowser_thread
-from pupgui2.util import install_directory
+from pupgui2.util import install_directory, get_install_location_from_directory_name
 
 
 class PupguiAboutDialog(QObject):
@@ -73,6 +73,9 @@ class PupguiAboutDialog(QObject):
         self.ui.btnEditGitAccessTokens.clicked.connect(self.btn_edit_git_access_tokens_clicked)
 
         self.ui.btnAddSteamShortcut.clicked.connect(self.btn_add_steam_shortcut_clicked)
+        if get_install_location_from_directory_name(install_directory()).get('launcher') != 'steam':
+            self.ui.btnAddSteamShortcut.setEnabled(False)
+            self.ui.btnAddSteamShortcut.setToolTip(self.tr('Select a Steam installation to add a Steam shortcut.'))
         self.ui.btnCheckForUpdates.setVisible(os.getenv('APPIMAGE') is not None)
 
     def combo_color_theme_current_index_changed(self):
