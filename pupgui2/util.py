@@ -306,11 +306,12 @@ def is_valid_launcher_installation(loc) -> bool:
 
     install_dir = os.path.expanduser(loc['install_dir'])
 
-    # Right now we only check to make sure regular Steam (not Flatpak or Snap) has config.vdf and libraryfolders.vdf
-    # because Steam can leave behind its directory structure when uninstalled, but not these files.
+    # Native Steam and Steam Snap can leave behind their directory structure when uninstalled,
+    # but not the config.vdf and libraryfolders.vdf files we need.
+    # Steam Snap may live at ~/snap/steam or the hidden ~/.snap/data/steam path.
     #
-    # In future we could expand this to other Steam flavours and other launchers.
-    if loc['display_name'] == 'Steam':  # This seems to get called many times, why?
+    # Steam Flatpak is left as a path check: its compatibilitytools.d parent is not the VDF root.
+    if loc['display_name'] == 'Steam' or loc.get('type') == 'snap':  # This seems to get called many times, why?
         # get the parent of the compatibility tools install directory
         # use abspath here as install_dir could be a symlink, https://github.com/DavidoTek/ProtonUp-Qt/pull/381
         launcher_root_dir = os.path.abspath(os.path.join(install_dir, '..'))
@@ -325,11 +326,14 @@ def available_install_directories() -> list[str]:
     Return Type: list[str]
     """
     available_dirs = []
+    available_real_dirs = []
     for loc in POSSIBLE_INSTALL_LOCATIONS:
         install_dir = os.path.expanduser(loc['install_dir'])
-        # only add unique paths to available_dirs
-        if is_valid_launcher_installation(loc) and not install_dir in available_dirs:
+        real_install_dir = os.path.realpath(install_dir)
+        # only add unique paths to available_dirs, including when two Snap paths resolve to the same target
+        if is_valid_launcher_installation(loc) and install_dir not in available_dirs and real_install_dir not in available_real_dirs:
             available_dirs.append(install_dir)
+            available_real_dirs.append(real_install_dir)
     install_dir = config_custom_install_location().get('install_dir')
     if install_dir and os.path.exists(install_dir) and not install_dir in available_dirs:
         available_dirs.append(install_dir)
