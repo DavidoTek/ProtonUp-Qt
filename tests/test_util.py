@@ -513,6 +513,192 @@ def test_create_compatibilitytools_folder_no_parent_directory(fs: FakeFilesystem
     assert all(not os.path.isdir(os.path.expanduser(loc['install_dir'])) for loc in POSSIBLE_INSTALL_LOCATIONS)
 
 
+STEAM_SNAP_INSTALL_LOCATIONS: list[dict[str, str]] = [
+    install_loc for install_loc in POSSIBLE_INSTALL_LOCATIONS if install_loc.get('type') == 'snap'
+]
+CLASSIC_STEAM_SNAP_INSTALL_DIR: str = os.path.expanduser('~/snap/steam/common/.steam/root/compatibilitytools.d/')
+HIDDEN_STEAM_SNAP_INSTALL_DIR: str = os.path.expanduser('~/.snap/data/steam/common/.local/share/Steam/compatibilitytools.d/')
+
+
+def _steam_snap_location(install_dir: str) -> dict[str, str]:
+
+    """
+    Return the Steam Snap install location whose install_dir matches the given path.
+    """
+
+    expanded_install_dir: str = os.path.expanduser(install_dir)
+    for install_loc in STEAM_SNAP_INSTALL_LOCATIONS:
+        if os.path.expanduser(install_loc['install_dir']) == expanded_install_dir:
+            return install_loc
+
+    raise AssertionError(f'No Steam Snap install location found for {install_dir}')
+
+
+def _create_steam_vdf_files(fs: FakeFilesystem, vdf_dir: str) -> None:
+
+    """
+    Create the config.vdf and libraryfolders.vdf files that mark a Steam installation as valid.
+    """
+
+    vdf_dir = os.path.expanduser(vdf_dir)
+    fs.create_file(os.path.join(vdf_dir, 'config.vdf'), create_missing_dirs = True)
+    fs.create_file(os.path.join(vdf_dir, 'libraryfolders.vdf'), create_missing_dirs = True)
+
+
+def _steam_snap_available_dirs() -> list[str]:
+
+    """
+    Return available install directories that belong to a Steam Snap location.
+    """
+
+    steam_snap_dirs: set[str] = { os.path.expanduser(install_loc['install_dir']) for install_loc in STEAM_SNAP_INSTALL_LOCATIONS }
+    return [ install_dir for install_dir in available_install_directories() if install_dir in steam_snap_dirs ]
+
+
+def test_steam_snap_install_locations_include_hidden_directory() -> None:
+
+    """
+    Given the known Steam Snap install locations,
+    When reading POSSIBLE_INSTALL_LOCATIONS,
+    Then both the classic ~/snap/steam path and the hidden ~/.snap/data/steam path should be present.
+    """
+
+    classic_loc: dict[str, str] = _steam_snap_location(CLASSIC_STEAM_SNAP_INSTALL_DIR)
+    hidden_loc: dict[str, str] = _steam_snap_location(HIDDEN_STEAM_SNAP_INSTALL_DIR)
+
+    assert classic_loc['display_name'] == 'Steam Snap'
+    assert classic_loc['launcher'] == 'steam'
+    assert classic_loc['type'] == 'snap'
+    assert classic_loc['icon'] == 'steam'
+    assert os.path.expanduser(classic_loc['vdf_dir']) == os.path.expanduser('~/snap/steam/common/.steam/root/config')
+
+    assert hidden_loc['display_name'] == 'Steam Snap'
+    assert hidden_loc['launcher'] == 'steam'
+    assert hidden_loc['type'] == 'snap'
+    assert hidden_loc['icon'] == 'steam'
+    assert os.path.expanduser(hidden_loc['vdf_dir']) == os.path.expanduser('~/.snap/data/steam/common/.local/share/Steam/config')
+
+
+@pytest.mark.parametrize(
+    'install_dir', [
+        pytest.param(CLASSIC_STEAM_SNAP_INSTALL_DIR, id = 'Classic ~/snap/steam'),
+        pytest.param(HIDDEN_STEAM_SNAP_INSTALL_DIR, id = 'Hidden ~/.snap/data/steam'),
+    ]
+)
+def test_is_valid_launcher_installation_steam_snap(fs: FakeFilesystem, install_dir: str) -> None:
+
+    """
+    Given a Steam Snap install location,
+    When config.vdf and libraryfolders.vdf exist in that Snap layout,
+    Then the installation should be treated as valid and listed as available.
+    """
+
+    install_loc: dict[str, str] = _steam_snap_location(install_dir)
+    _create_steam_vdf_files(fs, install_loc['vdf_dir'])
+    fs.makedirs(os.path.expanduser(install_loc['install_dir']), exist_ok = True)
+
+    assert is_valid_launcher_installation(install_loc)
+    assert os.path.expanduser(install_loc['install_dir']) in available_install_directories()
+    assert _steam_snap_available_dirs() == [ os.path.expanduser(install_loc['install_dir']) ]
+
+
+@pytest.mark.parametrize(
+    'install_dir', [
+        pytest.param(CLASSIC_STEAM_SNAP_INSTALL_DIR, id = 'Classic leftover ~/snap/steam'),
+        pytest.param(HIDDEN_STEAM_SNAP_INSTALL_DIR, id = 'Hidden leftover ~/.snap/data/steam'),
+    ]
+)
+def test_is_valid_launcher_installation_steam_snap_leftover_directory(fs: FakeFilesystem, install_dir: str) -> None:
+
+    """
+    Given a leftover Steam Snap directory without config.vdf and libraryfolders.vdf,
+    When checking whether the launcher installation is valid,
+    Then the empty leftover path should be rejected and omitted from available install directories.
+    """
+
+    install_loc: dict[str, str] = _steam_snap_location(install_dir)
+    fs.makedirs(os.path.expanduser(install_loc['install_dir']), exist_ok = True)
+
+    assert not is_valid_launcher_installation(install_loc)
+    assert os.path.expanduser(install_loc['install_dir']) not in available_install_directories()
+    assert _steam_snap_available_dirs() == []
+
+
+def test_available_install_directories_steam_snap_only_hidden_valid(fs: FakeFilesystem) -> None:
+
+    """
+    Given a leftover classic Steam Snap directory and a valid hidden Steam Snap installation,
+    When listing available install directories,
+    Then only the hidden ~/.snap/data/steam path should be included.
+    """
+
+    classic_loc: dict[str, str] = _steam_snap_location(CLASSIC_STEAM_SNAP_INSTALL_DIR)
+    hidden_loc: dict[str, str] = _steam_snap_location(HIDDEN_STEAM_SNAP_INSTALL_DIR)
+
+    fs.makedirs(os.path.expanduser(classic_loc['install_dir']), exist_ok = True)
+    _create_steam_vdf_files(fs, hidden_loc['vdf_dir'])
+    fs.makedirs(os.path.expanduser(hidden_loc['install_dir']), exist_ok = True)
+
+    assert not is_valid_launcher_installation(classic_loc)
+    assert is_valid_launcher_installation(hidden_loc)
+    assert _steam_snap_available_dirs() == [ HIDDEN_STEAM_SNAP_INSTALL_DIR ]
+
+
+def test_available_install_directories_steam_snap_only_classic_valid(fs: FakeFilesystem) -> None:
+
+    """
+    Given a valid classic Steam Snap installation and a leftover hidden Steam Snap directory,
+    When listing available install directories,
+    Then only the classic ~/snap/steam path should be included.
+    """
+
+    classic_loc: dict[str, str] = _steam_snap_location(CLASSIC_STEAM_SNAP_INSTALL_DIR)
+    hidden_loc: dict[str, str] = _steam_snap_location(HIDDEN_STEAM_SNAP_INSTALL_DIR)
+
+    _create_steam_vdf_files(fs, classic_loc['vdf_dir'])
+    fs.makedirs(os.path.expanduser(classic_loc['install_dir']), exist_ok = True)
+    fs.makedirs(os.path.expanduser(hidden_loc['install_dir']), exist_ok = True)
+
+    assert is_valid_launcher_installation(classic_loc)
+    assert not is_valid_launcher_installation(hidden_loc)
+    assert _steam_snap_available_dirs() == [ CLASSIC_STEAM_SNAP_INSTALL_DIR ]
+
+
+def test_available_install_directories_steam_snap_symlink_no_duplicates(fs: FakeFilesystem) -> None:
+
+    """
+    Given a valid hidden Steam Snap installation whose classic ~/snap/steam path is a symlink to ~/.snap/data/steam,
+    When listing available install directories,
+    Then the same Steam Snap target should appear only once.
+    """
+
+    classic_loc: dict[str, str] = _steam_snap_location(CLASSIC_STEAM_SNAP_INSTALL_DIR)
+    hidden_loc: dict[str, str] = _steam_snap_location(HIDDEN_STEAM_SNAP_INSTALL_DIR)
+
+    hidden_steam_root: str = os.path.expanduser('~/.snap/data/steam/common/.local/share/Steam')
+    hidden_steam_compat_dir: str = os.path.join(hidden_steam_root, 'compatibilitytools.d')
+    _create_steam_vdf_files(fs, hidden_loc['vdf_dir'])
+    fs.makedirs(hidden_steam_compat_dir, exist_ok = True)
+
+    # Hidden Snap stores Steam data in .local/share/Steam; classic Snap looks through .steam/root
+    fs.makedirs(os.path.expanduser('~/.snap/data/steam/common/.steam'), exist_ok = True)
+    fs.create_symlink(os.path.expanduser('~/.snap/data/steam/common/.steam/root'), hidden_steam_root)
+
+    fs.makedirs(os.path.expanduser('~/snap'), exist_ok = True)
+    fs.create_symlink(os.path.expanduser('~/snap/steam'), os.path.expanduser('~/.snap/data/steam'))
+
+    classic_install_dir: str = os.path.expanduser(classic_loc['install_dir'])
+    hidden_install_dir: str = os.path.expanduser(hidden_loc['install_dir'])
+
+    assert is_valid_launcher_installation(classic_loc)
+    assert is_valid_launcher_installation(hidden_loc)
+    assert os.path.realpath(classic_install_dir) == os.path.realpath(hidden_install_dir)
+
+    steam_snap_dirs: list[str] = _steam_snap_available_dirs()
+    assert len(steam_snap_dirs) == 1
+    assert steam_snap_dirs[0] in (classic_install_dir, hidden_install_dir)
+
+
 @pytest.mark.parametrize(
     'install_loc', [
         pytest.param(install_loc, id = f'{install_loc["display_name"]} ({install_loc["install_dir"]})') for install_loc in POSSIBLE_INSTALL_LOCATIONS
