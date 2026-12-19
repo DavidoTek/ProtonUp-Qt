@@ -1,0 +1,25 @@
+name: Validate AppStream Metainfo
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'share/metainfo/net.davidotek.pupgui2.appdata.xml'
+      - '.github/workflows/metainfo-ci.yml'
+  pull_request:
+    paths:
+      - 'share/metainfo/net.davidotek.pupgui2.appdata.xml'
+      - '.github/workflows/metainfo-ci.yml'
+
+jobs:
+  validate_metainfo:
+    name: "Run AppStream Metainfo Validation"
+    runs-on: ubuntu-24.04
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install dependencies
+      run: sudo apt install -y appstream-util
+    - name: Validate Metainfo file
+      run: appstream-util validate-relax ./share/metainfo/net.davidotek.pupgui2.appdata.xml
