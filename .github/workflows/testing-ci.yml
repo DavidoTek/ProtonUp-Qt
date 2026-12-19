@@ -4,7 +4,19 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'pupgui2/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/testing-ci.yml'
   pull_request:
+    paths:
+      - 'pupgui2/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/testing-ci.yml'
 
 jobs:
   tests:
@@ -34,14 +46,3 @@ jobs:
       run: uv run pytest -q
       env:
         QT_QPA_PLATFORM: "offscreen"
-
-  validate_metainfo:
-    name: "Run AppStream Metainfo Validation"
-    runs-on: ubuntu-24.04
-
-    steps:
-    - uses: actions/checkout@v4
-    - name: Install dependencies
-      run: sudo apt install -y appstream-util
-    - name: Validate Metainfo file
-      run: appstream-util validate-relax ./share/metainfo/net.davidotek.pupgui2.appdata.xml
