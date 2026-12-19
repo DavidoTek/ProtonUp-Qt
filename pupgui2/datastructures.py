@@ -85,6 +85,7 @@ class SteamApp:
     ctool_name = ''  # Steam's internal compatiblity tool name, e.g. 'proton_7'
     ctool_from_oslist = ''
     awacy_status = AWACYStatus.UNKNOWN  # areweanticheatyet.com Status
+    awacy_slug = ''  # areweanticheatyet.com game page slug
     protondb_summary = {}  # protondb status summary from JSON file
     anticheat_runtimes = { RuntimeType.EAC: False, RuntimeType.BATTLEYE: False }  # Dict of boolean values for which anti-cheat runtime are in use
 

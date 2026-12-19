@@ -11,13 +11,13 @@ from PySide6.QtGui import QPixmap, QBrush, QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import QLabel, QComboBox, QPushButton, QTableWidgetItem, QMessageBox
 from PySide6.QtUiTools import QUiLoader
 
-from pupgui2.constants import PROTONDB_COLORS, STEAM_APP_PAGE_URL, AWACY_WEB_URL, PROTONDB_APP_PAGE_URL, LUTRIS_WEB_URL, IS_FLATPAK
+from pupgui2.constants import PROTONDB_COLORS, STEAM_APP_PAGE_URL, PROTONDB_APP_PAGE_URL, LUTRIS_WEB_URL, IS_FLATPAK
 from pupgui2.datastructures import AWACYStatus, SteamApp, SteamDeckCompatEnum, LutrisGame, HeroicGame, EpicGame
 from pupgui2.lutrisutil import get_lutris_game_list, is_lutris_game_using_runner
 from pupgui2.pupgui2shortcutdialog import PupguiShortcutDialog
 from pupgui2.steamutil import steam_update_ctools, get_steam_game_list
 from pupgui2.steamutil import is_steam_running, get_steam_ctool_list
-from pupgui2.steamutil import get_protondb_status
+from pupgui2.steamutil import get_protondb_status, get_awacy_game_url
 from pupgui2.heroicutil import get_heroic_game_list, get_heroic_ctool_list, is_heroic_launcher, heroic_update_ctool
 from pupgui2.epicutil import get_epic_game_list, is_epic_launcher, get_epic_dir_from_install_dir
 from pupgui2.util import list_installed_ctools, sort_compatibility_tool_names, open_webbrowser_thread
@@ -193,8 +193,7 @@ class PupguiGameListDialog(QObject):
             lblicon_item.setData(Qt.DisplayRole, game.awacy_status.value)
             lblicon_item.setTextAlignment(Qt.AlignCenter)
 
-            search_str = ("" if game.awacy_status == AWACYStatus.UNKNOWN else game.game_name)
-            lblicon_item.setData(Qt.UserRole, AWACY_WEB_URL.format(GAMENAME=search_str))
+            lblicon_item.setData(Qt.UserRole, get_awacy_game_url(game))
 
             self.ui.tableGames.setItem(i, 3, lblicon_item)
             self.ui.tableGames.setCellWidget(i, 3, lblicon)
