@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QMessageBox, QApplication
 
 from pupgui2.constants import APP_NAME, APP_ID, APP_ICON_FILE
 from pupgui2.constants import PROTON_EAC_RUNTIME_APPID, PROTON_BATTLEYE_RUNTIME_APPID, PROTON_NEXT_APPID, STEAMLINUXRUNTIME_APPID, STEAMLINUXRUNTIME_SOLDIER_APPID, STEAMLINUXRUNTIME_SNIPER_APPID
-from pupgui2.constants import LOCAL_AWACY_GAME_LIST, PROTONDB_API_URL
+from pupgui2.constants import LOCAL_AWACY_GAME_LIST, PROTONDB_API_URL, AWACY_WEB_URL, AWACY_GAME_PAGE_URL
 from pupgui2.constants import STEAM_STL_INSTALL_PATH, STEAM_STL_CONFIG_PATH, STEAM_STL_SHELL_FILES, STEAM_STL_FISH_VARIABLES, HOME_DIR, IS_FLATPAK
 from pupgui2.datastructures import SteamApp, AWACYStatus, BasicCompatTool, CTType, SteamUser, RuntimeType
 
@@ -374,7 +374,7 @@ def update_steamapp_info(steam_config_folder: str, steamapp_list: list[SteamApp]
 
 def update_steamapp_awacystatus(steamapp_list: list[SteamApp]) -> list[SteamApp]:  # Download file in thread on start...
     """
-    Set the areweanticheatyet.com for the games.
+    Set the areweanticheatyet.com status and slug for the games.
     Return Type: list[SteamApp]
     """
     if not os.path.exists(LOCAL_AWACY_GAME_LIST):
@@ -382,11 +382,13 @@ def update_steamapp_awacystatus(steamapp_list: list[SteamApp]) -> list[SteamApp]
 
     try:
         with open(LOCAL_AWACY_GAME_LIST, 'r') as f:
-            gm = {g.get('name'): g.get('status') for g in json.load(f)}
+            gm = {g.get('name'): g for g in json.load(f)}
 
         for app in steamapp_list:
             if app.game_name != '' and app.game_name in gm:
-                status = gm[app.game_name]
+                game_info = gm[app.game_name]
+                status = game_info.get('status')
+                app.awacy_slug = game_info.get('slug') or ''
                 if status == 'Supported':
                     app.awacy_status = AWACYStatus.ASUPPORTED
                 elif status == 'Planned':
@@ -402,6 +404,18 @@ def update_steamapp_awacystatus(steamapp_list: list[SteamApp]) -> list[SteamApp]
         return steamapp_list
 
     return steamapp_list
+
+
+def get_awacy_game_url(game: SteamApp) -> str:
+    """
+    Return the AreWeAntiCheatYet URL for a Steam game.
+    Uses the dedicated game page when a slug is known, otherwise falls back to the search URL.
+    """
+    if game.awacy_slug:
+        return f'{AWACY_GAME_PAGE_URL}{game.awacy_slug}'
+
+    search_str = '' if game.awacy_status == AWACYStatus.UNKNOWN else game.game_name
+    return AWACY_WEB_URL.format(GAMENAME=search_str)
 
 
 def get_protondb_status_thread(game: SteamApp, signal: Signal) -> None:

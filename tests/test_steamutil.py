@@ -5,8 +5,9 @@ import os
 from pyfakefs.fake_filesystem import FakeFilesystem
 
 from pupgui2.steamutil import calc_shortcut_app_id, is_valid_steam_install, _iter_steam_appinfo, update_steamapp_info
-from pupgui2.constants import HOME_DIR, POSSIBLE_INSTALL_LOCATIONS
-from pupgui2.datastructures import SteamApp, RuntimeType, SteamDeckCompatEnum
+from pupgui2.steamutil import update_steamapp_awacystatus, get_awacy_game_url
+from pupgui2.constants import HOME_DIR, POSSIBLE_INSTALL_LOCATIONS, AWACY_WEB_URL, AWACY_GAME_PAGE_URL
+from pupgui2.datastructures import SteamApp, RuntimeType, SteamDeckCompatEnum, AWACYStatus
 
 
 KNOWN_STEAM_INSTALL_LOCATIONS: list[dict[str, str]] = [install_location for install_location in POSSIBLE_INSTALL_LOCATIONS if install_location['launcher'] == 'steam']
@@ -253,3 +254,151 @@ def test_update_steamapp_info(monkeypatch: pytest.MonkeyPatch, appinfo_format: s
     assert result[2805730].game_name == 'Proton 9.0'
     assert result[2805730].ctool_name == 'proton_9'
     assert result[2805730].ctool_from_oslist == 'windows'
+
+
+AWACY_GAME_LIST_FIXTURE: str = os.path.join(os.path.dirname(__file__), 'fixtures', 'util', 'awacy_game_list.json')
+
+
+def _steam_app(game_name: str) -> SteamApp:
+    app = SteamApp()
+    app.game_name = game_name
+    return app
+
+
+def test_update_steamapp_awacystatus_extracts_slug(monkeypatch: pytest.MonkeyPatch) -> None:
+
+    """
+    Given a local AreWeAntiCheatYet game list with slug fields,
+    When Steam apps are updated from that list,
+    Then matching games should receive both the AWACY status and the game slug.
+    """
+
+    monkeypatch.setattr('pupgui2.steamutil.LOCAL_AWACY_GAME_LIST', AWACY_GAME_LIST_FIXTURE)
+
+    steamapps: list[SteamApp] = [
+        _steam_app('Halo: The Master Chief Collection'),
+        _steam_app('Apex Legends'),
+        _steam_app('PUBG: Battlegrounds'),
+        _steam_app('Paladins'),
+        _steam_app('Unknown Game'),
+    ]
+
+    result: dict[str, SteamApp] = {app.game_name: app for app in update_steamapp_awacystatus(steamapps)}
+
+    assert result['Halo: The Master Chief Collection'].awacy_status == AWACYStatus.ASUPPORTED
+    assert result['Halo: The Master Chief Collection'].awacy_slug == 'halo-the-master-chief-collection'
+
+    assert result['Apex Legends'].awacy_status == AWACYStatus.DENIED
+    assert result['Apex Legends'].awacy_slug == 'apex-legends'
+
+    assert result['PUBG: Battlegrounds'].awacy_status == AWACYStatus.BROKEN
+    assert result['PUBG: Battlegrounds'].awacy_slug == 'pubg-battlegrounds'
+
+    assert result['Paladins'].awacy_status == AWACYStatus.RUNNING
+    assert result['Paladins'].awacy_slug == 'paladins'
+
+    assert result['Unknown Game'].awacy_status == AWACYStatus.UNKNOWN
+    assert result['Unknown Game'].awacy_slug == ''
+
+
+def test_update_steamapp_awacystatus_missing_list(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+
+    """
+    Given that the local AreWeAntiCheatYet game list is missing,
+    When Steam apps are updated,
+    Then the original list should be returned unchanged.
+    """
+
+    monkeypatch.setattr('pupgui2.steamutil.LOCAL_AWACY_GAME_LIST', str(tmp_path / 'missing_awacy_games.json'))
+
+    steamapps: list[SteamApp] = [_steam_app('Halo: The Master Chief Collection')]
+    result: list[SteamApp] = update_steamapp_awacystatus(steamapps)
+
+    assert result is steamapps
+    assert result[0].awacy_status == AWACYStatus.UNKNOWN
+    assert result[0].awacy_slug == ''
+
+
+def test_update_steamapp_awacystatus_missing_slug(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+
+    """
+    Given an AreWeAntiCheatYet entry that has a status but no slug,
+    When Steam apps are updated from that list,
+    Then the status should still be set and the slug should remain empty.
+    """
+
+    awacy_list_path = tmp_path / 'awacy_games.json'
+    awacy_list_path.write_text('[{"name": "Slugless Game", "status": "Supported"}]', encoding='utf-8')
+    monkeypatch.setattr('pupgui2.steamutil.LOCAL_AWACY_GAME_LIST', str(awacy_list_path))
+
+    result: list[SteamApp] = update_steamapp_awacystatus([_steam_app('Slugless Game')])
+
+    assert result[0].awacy_status == AWACYStatus.ASUPPORTED
+    assert result[0].awacy_slug == ''
+
+
+@pytest.mark.parametrize(
+    'game_name, awacy_status, awacy_slug, expected_url', [
+        pytest.param(
+            'Halo: The Master Chief Collection',
+            AWACYStatus.ASUPPORTED,
+            'halo-the-master-chief-collection',
+            f'{AWACY_GAME_PAGE_URL}halo-the-master-chief-collection',
+            id='known slug uses dedicated game page',
+        ),
+        pytest.param(
+            'Apex Legends',
+            AWACYStatus.DENIED,
+            '',
+            AWACY_WEB_URL.format(GAMENAME='Apex Legends'),
+            id='known status without slug falls back to search URL',
+        ),
+        pytest.param(
+            'Unknown Game',
+            AWACYStatus.UNKNOWN,
+            '',
+            AWACY_WEB_URL.format(GAMENAME=''),
+            id='unknown status without slug falls back to empty search URL',
+        ),
+        pytest.param(
+            'Unknown Game',
+            AWACYStatus.UNKNOWN,
+            'unknown-game',
+            f'{AWACY_GAME_PAGE_URL}unknown-game',
+            id='slug is preferred even if status is unknown',
+        ),
+    ]
+)
+def test_get_awacy_game_url(game_name: str, awacy_status: AWACYStatus, awacy_slug: str, expected_url: str) -> None:
+
+    """
+    Given a Steam app with AWACY status and optional slug,
+    When the AreWeAntiCheatYet URL is generated,
+    Then a dedicated game page should be used when a slug is present,
+    otherwise the existing search URL fallback should be used.
+    """
+
+    game = _steam_app(game_name)
+    game.awacy_status = awacy_status
+    game.awacy_slug = awacy_slug
+
+    assert get_awacy_game_url(game) == expected_url
+
+
+def test_awacy_slug_and_url_from_fixture(monkeypatch: pytest.MonkeyPatch) -> None:
+
+    """
+    Given Steam apps updated from the AreWeAntiCheatYet fixture,
+    When the game URL is generated,
+    Then known games should link to their dedicated AWACY pages
+    and unknown games should keep the search URL fallback.
+    """
+
+    monkeypatch.setattr('pupgui2.steamutil.LOCAL_AWACY_GAME_LIST', AWACY_GAME_LIST_FIXTURE)
+
+    known_game = _steam_app('Halo Infinite')
+    unknown_game = _steam_app('Spacewar')
+    update_steamapp_awacystatus([known_game, unknown_game])
+
+    assert get_awacy_game_url(known_game) == f'{AWACY_GAME_PAGE_URL}halo-infinite'
+    assert get_awacy_game_url(unknown_game) == AWACY_WEB_URL.format(GAMENAME='')
