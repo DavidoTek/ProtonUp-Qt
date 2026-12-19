@@ -33,6 +33,7 @@ class RuntimeType(Enum):
 class CTType(Enum):
     UNKNOWN = 0
     CUSTOM = 10   # user installed ctool (e.g. GE-Proton in compatibilitytools.d)
+    SYSTEM_CT = 15  # system installed ctool (e.g. distro packages in /usr/share/steam/compatibilitytools.d)
     STEAM_CT = 20 # Steam installed compatibility tool (e.g. Proton in steamapps)
     STEAM_RT = 21 # Steam Runtime (e.g. BattlEye/EAC Runtime in steamapps)
 
