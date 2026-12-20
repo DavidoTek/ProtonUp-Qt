@@ -21,6 +21,7 @@ from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QApplication, QComboBox, QStyleFactory, QMessageBox, QCheckBox
 
 from pupgui2.constants import POSSIBLE_INSTALL_LOCATIONS, CONFIG_FILE, PALETTE_DARK, PALETTE_STEAMUI, TEMP_DIR, IS_FLATPAK
+from pupgui2.constants import SYSTEM_COMPATIBILITY_TOOLS_DIR
 from pupgui2.constants import AWACY_GAME_LIST_URL, LOCAL_AWACY_GAME_LIST
 from pupgui2.constants import GITHUB_API, GITLAB_API, CODEBERG_API, GITLAB_API_RATELIMIT_TEXT
 from pupgui2.datastructures import BasicCompatTool, CTType, Launcher, SteamApp, LutrisGame, HeroicGame, EpicGame
@@ -583,21 +584,24 @@ def download_awacy_gamelist() -> None:
     t.start()
 
 
-def get_installed_ctools(install_dir: str) -> list[BasicCompatTool]:
+def get_installed_ctools(install_dir: str, ct_type: CTType = CTType.CUSTOM) -> list[BasicCompatTool]:
     """
     Returns installed compatibility tools sorted after name/version
     Return Type: list[BasicCompatTool]
     """
     ctools = []
 
-    if os.path.exists(install_dir):
-        folders = os.listdir(install_dir)
+    if os.path.isdir(install_dir):
+        try:
+            folders = os.listdir(install_dir)
+        except OSError:
+            return ctools
         folders = sort_compatibility_tool_names(folders)
         for folder in folders:
             if not os.path.isdir(os.path.join(install_dir, folder)):
                 continue
             
-            ct = BasicCompatTool(folder, install_dir, folder, ct_type=CTType.CUSTOM)
+            ct = BasicCompatTool(folder, install_dir, folder, ct_type=ct_type)
 
             ver_file = os.path.join(install_dir, folder, 'VERSION.txt')
             if os.path.exists(ver_file):
@@ -607,6 +611,102 @@ def get_installed_ctools(install_dir: str) -> list[BasicCompatTool]:
 
             ctools.append(ct)
 
+    return ctools
+
+
+def get_system_installed_ctools(system_dir: str = SYSTEM_COMPATIBILITY_TOOLS_DIR) -> list[BasicCompatTool]:
+    """
+    Returns compatibility tools installed system-wide (e.g. by a distro package manager).
+    Returns an empty list if the directory does not exist or cannot be read.
+    Return Type: list[BasicCompatTool]
+    """
+    return get_installed_ctools(system_dir, ct_type=CTType.SYSTEM_CT)
+
+
+def _compat_tool_identity_names(ct: BasicCompatTool) -> set[str]:
+    """ Folder name, display name and Steam internal name used to identify a compatibility tool. """
+    names = {ct.get_install_folder(), ct.displayname}
+    try:
+        names.add(ct.get_internal_name())
+    except Exception:
+        pass
+    return {name for name in names if name}
+
+
+def merge_user_and_system_ctools(user_ctools: list[BasicCompatTool], system_ctools: list[BasicCompatTool]) -> list[BasicCompatTool]:
+    """
+    Combine user-installed and system-installed compatibility tools.
+    User-installed tools take precedence when the same internal or folder name exists in both locations.
+    Return Type: list[BasicCompatTool]
+    """
+    user_names: set[str] = set()
+    for ct in user_ctools:
+        user_names |= _compat_tool_identity_names(ct)
+
+    merged = list(user_ctools)
+    for ct in system_ctools:
+        if _compat_tool_identity_names(ct).isdisjoint(user_names):
+            merged.append(ct)
+    return merged
+
+
+def should_include_system_compatibility_tools(install_loc: dict) -> bool:
+    """ System compatibility tools are only loaded by native Steam installations. """
+    return install_loc.get('launcher') == 'steam' and install_loc.get('type') == 'native'
+
+
+def get_steam_ctools_for_install_location(install_dir: str, install_loc: dict) -> list[BasicCompatTool]:
+    """
+    Returns user-installed Steam compatibility tools, plus system-installed tools for native Steam.
+    Return Type: list[BasicCompatTool]
+    """
+    user_ctools = get_installed_ctools(install_dir)
+    if should_include_system_compatibility_tools(install_loc):
+        return merge_user_and_system_ctools(user_ctools, get_system_installed_ctools())
+    return user_ctools
+
+
+def _steam_game_list_ctool_name(name: str) -> str:
+    """ SteamTinkerLaunch is assigned in Steam as Proton-stl. """
+    return 'Proton-stl' if name == 'SteamTinkerLaunch' else name
+
+
+def get_steam_game_list_ctool_names(install_dir: str, include_system: bool = False) -> list[str]:
+    """
+    Returns compatibility tool names that can be assigned to Steam games.
+    System-installed tools are included when include_system is True, using their Steam internal name.
+    User-installed tools take precedence when the same name exists in both locations.
+    Return Type: list[str]
+    """
+    user_folder_names = list_installed_ctools(install_dir, without_version=True)
+    ctools = [_steam_game_list_ctool_name(c) for c in sort_compatibility_tool_names(user_folder_names, reverse=True)]
+
+    if not include_system:
+        return ctools
+
+    seen = set(ctools)
+    for ct in get_installed_ctools(install_dir):
+        seen |= _compat_tool_identity_names(ct)
+        seen.add(_steam_game_list_ctool_name(ct.get_install_folder()))
+        try:
+            seen.add(_steam_game_list_ctool_name(ct.get_internal_name()))
+        except Exception:
+            pass
+
+    system_names: list[str] = []
+    for ct in get_system_installed_ctools():
+        try:
+            internal_name = ct.get_internal_name()
+        except Exception:
+            internal_name = ct.get_install_folder()
+        folder_name = ct.get_install_folder()
+        assign_name = _steam_game_list_ctool_name(internal_name if internal_name else folder_name)
+        if folder_name in seen or internal_name in seen or assign_name in seen:
+            continue
+        system_names.append(assign_name)
+        seen.update({folder_name, internal_name, assign_name})
+
+    ctools.extend(sort_compatibility_tool_names(system_names, reverse=True))
     return ctools
 
 

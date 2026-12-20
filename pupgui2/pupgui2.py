@@ -29,6 +29,7 @@ from pupgui2.heroicutil import is_heroic_launcher, get_heroic_game_list
 from pupgui2.epicutil import is_epic_launcher, get_epic_game_list, get_epic_pinned_runtime, get_epic_runtimes, get_epic_dir_from_install_dir
 from pupgui2.dbusutil import dbus_progress_message
 from pupgui2.util import apply_dark_theme, check_config_file, create_compatibilitytools_folder, get_installed_ctools, remove_ctool
+from pupgui2.util import get_steam_ctools_for_install_location
 from pupgui2.util import install_directory, available_install_directories, get_install_location_from_directory_name
 from pupgui2.util import print_system_information, single_instance, download_awacy_gamelist, is_online, config_advanced_mode, config_github_access_token, config_gitlab_access_token, compat_tool_available, is_valid_launcher_installation
 from pupgui2.lutrisutil import get_lutris_game_list, get_lutris_game_count_for_ctool
@@ -260,6 +261,8 @@ class MainWindow(QObject):
                     list_game += get_lutris_game_list(loc)
             steam_app_list = get_steam_app_list(install_loc.get('vdf_dir'), cached=False)  # update app list cache
             global_ctool_name: str = get_steam_global_ctool_name(install_loc.get('vdf_dir'))
+            # Native Steam also loads distro/package-manager tools from /usr/share/steam/compatibilitytools.d
+            self.compat_tool_index_map = get_steam_ctools_for_install_location(install_directory(), install_loc)
             self.compat_tool_index_map += get_steam_acruntime_list(install_loc.get('vdf_dir'), cached=True)
             ct_game_map = get_steam_ct_game_map(install_loc.get('vdf_dir'), self.compat_tool_index_map, cached=True)
             for ct in self.compat_tool_index_map:
@@ -413,6 +416,9 @@ class MainWindow(QObject):
                 return
 
         for ct in ctools_to_remove:
+            # Steam-managed and system-installed tools are read-only
+            if ct.ct_type in [CTType.STEAM_CT, CTType.STEAM_RT, CTType.SYSTEM_CT]:
+                continue
             remove_ctool(ct.get_install_folder(), ct.get_install_dir())
 
         self.ui.statusBar().showMessage(self.tr('Removed selected versions.'))
@@ -475,10 +481,10 @@ class MainWindow(QObject):
         else:
             self.ui.btnRemoveSelected.setEnabled(True)
             self.ui.btnShowCtInfo.setEnabled(True)
-        # Compatibility tools and runtimes installed by Steam (steamapps) cannot be removed
+        # Compatibility tools and runtimes installed by Steam (steamapps) or the system cannot be removed
         for item in self.ui.listInstalledVersions.selectedItems():
             ct = self.compat_tool_index_map[self.ui.listInstalledVersions.row(item)]
-            if ct.ct_type in [CTType.STEAM_CT, CTType.STEAM_RT]:
+            if ct.ct_type in [CTType.STEAM_CT, CTType.STEAM_RT, CTType.SYSTEM_CT]:
                 self.ui.btnRemoveSelected.setEnabled(False)
                 break
             if ct.is_global:

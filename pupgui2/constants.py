@@ -119,6 +119,9 @@ PROTONDB_APP_PAGE_URL = 'https://protondb.com/app/'
 STEAM_BOXTRON_FLATPAK_APPSTREAM = 'appstream://com.valvesoftware.Steam.CompatibilityTool.Boxtron'
 STEAM_STL_FLATPAK_APPSTREAM = 'appstream://com.valvesoftware.Steam.Utility.steamtinkerlaunch'
 
+# Distro/package-manager compatibility tools loaded by native Steam (e.g. proton-cachyos, luxtorpeda-bin)
+SYSTEM_COMPATIBILITY_TOOLS_DIR = '/usr/share/steam/compatibilitytools.d'
+
 STEAM_STL_INSTALL_PATH = os.path.join(HOME_DIR, 'stl')
 STEAM_STL_CONFIG_PATH = os.path.join(HOME_DIR, '.config', 'steamtinkerlaunch')
 STEAM_STL_CACHE_PATH = os.path.join(HOME_DIR, '.cache', 'steamtinkerlaunch')

@@ -20,7 +20,8 @@ from pytest_mock import MockerFixture
 from pupgui2.util import *
 from pupgui2.constants import APP_THEMES, HOME_DIR, POSSIBLE_INSTALL_LOCATIONS, AWACY_GAME_LIST_URL
 from pupgui2.constants import LOCAL_AWACY_GAME_LIST, GITLAB_API, GITHUB_API, PROTONUPQT_GITHUB_URL
-from pupgui2.datastructures import SteamApp, LutrisGame, HeroicGame, Launcher, SteamUser
+from pupgui2.constants import SYSTEM_COMPATIBILITY_TOOLS_DIR
+from pupgui2.datastructures import SteamApp, LutrisGame, HeroicGame, Launcher, SteamUser, CTType
 
 
 github_api_ratelimit_url: str = 'https://api.github.com/rate_limit/'
@@ -983,3 +984,191 @@ def test_extract_zip_overwrites_existing_files(fs: FakeFilesystem) -> None:
     assert extract_zip(zip_path, extract_path) is True
     with open(os.path.join(extract_path, 'tool/readonly.txt'), 'rb') as f:
         assert f.read() == b'new content'
+
+
+def _compat_tool_vdf(internal_name: str, display_name: str) -> str:
+    return (
+        '"compatibilitytools"\n'
+        '{\n'
+        '  "compat_tools"\n'
+        '  {\n'
+        f'    "{internal_name}"\n'
+        '    {\n'
+        '      "install_path" "."\n'
+        f'      "display_name" "{display_name}"\n'
+        '      "from_oslist" "windows"\n'
+        '      "to_oslist" "linux"\n'
+        '    }\n'
+        '  }\n'
+        '}\n'
+    )
+
+
+def _create_compat_tool(fs: FakeFilesystem, install_dir: str, folder: str, version: str | None = None, internal_name: str | None = None) -> None:
+    tool_dir = os.path.join(install_dir, folder)
+    fs.create_dir(tool_dir)
+    if version is not None:
+        fs.create_file(os.path.join(tool_dir, 'VERSION.txt'), contents=f'{version}\n')
+    if internal_name is not None:
+        fs.create_file(os.path.join(tool_dir, 'compatibilitytool.vdf'), contents=_compat_tool_vdf(internal_name, folder))
+
+
+def test_get_system_installed_ctools(fs: FakeFilesystem) -> None:
+
+    """
+    Given a system compatibilitytools.d directory containing tool folders,
+    When scanning that directory,
+    Then it should return CTType.SYSTEM_CT tools with VERSION.txt and compatibilitytool.vdf data.
+    """
+
+    fs.create_dir(SYSTEM_COMPATIBILITY_TOOLS_DIR)
+    _create_compat_tool(fs, SYSTEM_COMPATIBILITY_TOOLS_DIR, 'proton-cachyos', version='cachyos-10.0-20250101', internal_name='proton-cachyos')
+    _create_compat_tool(fs, SYSTEM_COMPATIBILITY_TOOLS_DIR, 'luxtorpeda', version='v69', internal_name='luxtorpeda')
+    fs.create_file(os.path.join(SYSTEM_COMPATIBILITY_TOOLS_DIR, 'README'), contents='not a tool')
+
+    ctools = get_system_installed_ctools()
+
+    assert [ct.get_install_folder() for ct in ctools] == ['luxtorpeda', 'proton-cachyos']
+    assert all(ct.ct_type == CTType.SYSTEM_CT for ct in ctools)
+    assert ctools[0].version == 'v69'
+    assert ctools[1].version == 'cachyos-10.0-20250101'
+    assert ctools[0].get_internal_name() == 'luxtorpeda'
+    assert ctools[1].get_internal_name() == 'proton-cachyos'
+    assert all(ct.get_install_dir() == os.path.normpath(SYSTEM_COMPATIBILITY_TOOLS_DIR) for ct in ctools)
+
+
+def test_get_system_installed_ctools_missing_directory(fs: FakeFilesystem) -> None:
+
+    """
+    Given that the system compatibilitytools.d directory does not exist,
+    When scanning for system compatibility tools,
+    Then it should return an empty list.
+    """
+
+    assert not os.path.exists(SYSTEM_COMPATIBILITY_TOOLS_DIR)
+    assert get_system_installed_ctools() == []
+
+
+def test_get_installed_ctools_ignores_non_directories(fs: FakeFilesystem) -> None:
+
+    """
+    Given a compatibilitytools.d directory that contains a file and a tool folder,
+    When listing installed compatibility tools,
+    Then non-directories should be ignored.
+    """
+
+    install_dir = os.path.join(HOME_DIR, '.local/share/Steam/compatibilitytools.d')
+    fs.create_dir(install_dir)
+    _create_compat_tool(fs, install_dir, 'GE-Proton9-27', version='GE-Proton9-27')
+    fs.create_file(os.path.join(install_dir, 'VERSION.txt'), contents='ignored\n')
+
+    ctools = get_installed_ctools(install_dir)
+
+    assert len(ctools) == 1
+    assert ctools[0].get_install_folder() == 'GE-Proton9-27'
+    assert ctools[0].ct_type == CTType.CUSTOM
+    assert ctools[0].version == 'GE-Proton9-27'
+
+
+def test_merge_user_and_system_ctools_user_takes_precedence(fs: FakeFilesystem) -> None:
+
+    """
+    Given a tool with the same folder or internal name in both user and system directories,
+    When merging the two lists,
+    Then the user-installed tool should be kept and the system tool omitted.
+    """
+
+    user_dir = os.path.join(HOME_DIR, '.local/share/Steam/compatibilitytools.d')
+    fs.create_dir(user_dir)
+    fs.create_dir(SYSTEM_COMPATIBILITY_TOOLS_DIR)
+
+    _create_compat_tool(fs, user_dir, 'GE-Proton9-27', version='user', internal_name='GE-Proton9-27')
+    _create_compat_tool(fs, SYSTEM_COMPATIBILITY_TOOLS_DIR, 'GE-Proton9-27', version='system', internal_name='GE-Proton9-27')
+    _create_compat_tool(fs, user_dir, 'custom-proton', version='user-custom', internal_name='proton-cachyos')
+    _create_compat_tool(fs, SYSTEM_COMPATIBILITY_TOOLS_DIR, 'proton-cachyos', version='system-cachyos', internal_name='proton-cachyos')
+    _create_compat_tool(fs, SYSTEM_COMPATIBILITY_TOOLS_DIR, 'luxtorpeda', version='v69', internal_name='luxtorpeda')
+
+    merged = merge_user_and_system_ctools(get_installed_ctools(user_dir), get_system_installed_ctools())
+    folders = [ct.get_install_folder() for ct in merged]
+    versions = {ct.get_install_folder(): ct.version for ct in merged}
+
+    assert folders.count('GE-Proton9-27') == 1
+    assert versions['GE-Proton9-27'] == 'user'
+    assert 'custom-proton' in folders
+    assert 'proton-cachyos' not in folders
+    assert 'luxtorpeda' in folders
+    assert next(ct for ct in merged if ct.get_install_folder() == 'GE-Proton9-27').ct_type == CTType.CUSTOM
+    assert next(ct for ct in merged if ct.get_install_folder() == 'luxtorpeda').ct_type == CTType.SYSTEM_CT
+
+
+@pytest.mark.parametrize(
+    'install_loc, expect_system_tools', [
+        pytest.param(
+            {'install_dir': os.path.join(HOME_DIR, '.local/share/Steam/compatibilitytools.d/'), 'display_name': 'Steam', 'launcher': 'steam', 'type': 'native'},
+            True,
+            id = 'Native Steam includes system tools',
+        ),
+        pytest.param(
+            {'install_dir': '~/.var/app/com.valvesoftware.Steam/data/Steam/compatibilitytools.d/', 'display_name': 'Steam Flatpak', 'launcher': 'steam', 'type': 'flatpak'},
+            False,
+            id = 'Flatpak Steam excludes system tools',
+        ),
+        pytest.param(
+            {'install_dir': '~/snap/steam/common/.steam/root/compatibilitytools.d/', 'display_name': 'Steam Snap', 'launcher': 'steam', 'type': 'snap'},
+            False,
+            id = 'Snap Steam excludes system tools',
+        ),
+    ]
+)
+def test_get_steam_ctools_for_install_location_system_tools(fs: FakeFilesystem, install_loc: dict[str, str], expect_system_tools: bool) -> None:
+
+    """
+    Given user-installed and system-installed compatibility tools,
+    When listing tools for a Steam install location,
+    Then native Steam should include system tools and Flatpak/Snap Steam should not.
+    """
+
+    user_dir = os.path.expanduser(install_loc['install_dir'])
+    fs.create_dir(user_dir)
+    fs.create_dir(SYSTEM_COMPATIBILITY_TOOLS_DIR)
+    _create_compat_tool(fs, user_dir, 'GE-Proton9-27', version='GE-Proton9-27', internal_name='GE-Proton9-27')
+    _create_compat_tool(fs, SYSTEM_COMPATIBILITY_TOOLS_DIR, 'proton-cachyos', version='cachyos', internal_name='proton-cachyos')
+
+    ctools = get_steam_ctools_for_install_location(user_dir, install_loc)
+    folders = [ct.get_install_folder() for ct in ctools]
+
+    assert 'GE-Proton9-27' in folders
+    if expect_system_tools:
+        assert 'proton-cachyos' in folders
+        assert next(ct for ct in ctools if ct.get_install_folder() == 'proton-cachyos').ct_type == CTType.SYSTEM_CT
+    else:
+        assert 'proton-cachyos' not in folders
+        assert all(ct.ct_type == CTType.CUSTOM for ct in ctools)
+
+
+def test_get_steam_game_list_ctool_names_includes_system_internal_names(fs: FakeFilesystem) -> None:
+
+    """
+    Given user and system compatibility tools, including a duplicate name,
+    When building the Steam game list compatibility tool names with system tools included,
+    Then system tools should appear by internal name and user tools should take precedence.
+    """
+
+    user_dir = os.path.join(HOME_DIR, '.local/share/Steam/compatibilitytools.d')
+    fs.create_dir(user_dir)
+    fs.create_dir(SYSTEM_COMPATIBILITY_TOOLS_DIR)
+    _create_compat_tool(fs, user_dir, 'SteamTinkerLaunch', internal_name='Proton-stl')
+    _create_compat_tool(fs, user_dir, 'GE-Proton9-27', internal_name='GE-Proton9-27')
+    _create_compat_tool(fs, SYSTEM_COMPATIBILITY_TOOLS_DIR, 'GE-Proton9-27', internal_name='GE-Proton9-27')
+    _create_compat_tool(fs, SYSTEM_COMPATIBILITY_TOOLS_DIR, 'proton-cachyos-folder', internal_name='proton-cachyos')
+
+    names_with_system = get_steam_game_list_ctool_names(user_dir, include_system=True)
+    names_without_system = get_steam_game_list_ctool_names(user_dir, include_system=False)
+
+    assert 'Proton-stl' in names_with_system
+    assert 'SteamTinkerLaunch' not in names_with_system
+    assert names_with_system.count('GE-Proton9-27') == 1
+    assert 'proton-cachyos' in names_with_system
+    assert 'proton-cachyos-folder' not in names_with_system
+    assert 'proton-cachyos' not in names_without_system
+    assert 'GE-Proton9-27' in names_without_system

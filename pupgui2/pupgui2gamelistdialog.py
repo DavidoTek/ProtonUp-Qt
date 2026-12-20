@@ -20,8 +20,9 @@ from pupgui2.steamutil import is_steam_running, get_steam_ctool_list
 from pupgui2.steamutil import get_protondb_status
 from pupgui2.heroicutil import get_heroic_game_list, get_heroic_ctool_list, is_heroic_launcher, heroic_update_ctool
 from pupgui2.epicutil import get_epic_game_list, is_epic_launcher, get_epic_dir_from_install_dir
-from pupgui2.util import list_installed_ctools, sort_compatibility_tool_names, open_webbrowser_thread
+from pupgui2.util import get_steam_game_list_ctool_names, open_webbrowser_thread
 from pupgui2.util import get_install_location_from_directory_name, get_random_game_name
+from pupgui2.util import should_include_system_compatibility_tools
 
 
 class PupguiGameListDialog(QObject):
@@ -134,7 +135,10 @@ class PupguiGameListDialog(QObject):
     def update_game_list_steam(self, cached=True):
         """ update the game list for the Steam launcher """
         self.games: list[SteamApp] = get_steam_game_list(steam_config_folder=self.install_loc.get('vdf_dir'), cached=cached)
-        ctools = [c if c != 'SteamTinkerLaunch' else 'Proton-stl' for c in sort_compatibility_tool_names(list_installed_ctools(self.install_dir, without_version=True), reverse=True)]
+        ctools = get_steam_game_list_ctool_names(
+            self.install_dir,
+            include_system=should_include_system_compatibility_tools(self.install_loc),
+        )
         ctools.extend(t.ctool_name for t in get_steam_ctool_list(steam_config_folder=self.install_loc.get('vdf_dir'), cached=True))
 
         self.ui.tableGames.setRowCount(len(self.games))
