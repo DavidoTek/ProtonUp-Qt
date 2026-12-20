@@ -644,42 +644,44 @@ def install_steam_library_shortcut(steam_config_folder: str, remove_shortcut=Fal
                             else:
                                 return 2
 
+            if not remove_shortcut:
+                run_config = ['', '']
+                if IS_FLATPAK:
+                    run_config = [f'/usr/bin/flatpak', f'run {APP_ID}']
+                elif exe := subprocess.run(['which', APP_ID], universal_newlines=True, stdout=subprocess.PIPE).stdout.strip():
+                    run_config = [exe, '']
+                elif exe := os.getenv('APPIMAGE'):
+                    if APP_NAME in exe:
+                        exe = os.path.join(exe, os.pardir, APP_NAME + '*.AppImage')  # remove version from file name
+                    run_config = [exe, '']
+                else:
+                    return 1
+
+                sid = str(int(sid) + 1)
+                shortcuts_vdf.setdefault('shortcuts', {})[sid] = {
+                    'appid': 1621167219,
+                    'AppName': APP_NAME,
+                    'Exe': f'"{run_config[0]}"',
+                    'StartDir': './',
+                    'icon': APP_ICON_FILE,
+                    'ShortcutPath': '',
+                    'LaunchOptions': run_config[1],
+                    'IsHidden': 0,
+                    'AllowDesktopConfig': 1,
+                    'AllowOverlay': 1,
+                    'OpenVR': 0,
+                    'Devkit': 0,
+                    'DevkitGameID': '',
+                    'DevkitOverrideAppID': 0,
+                    'LastPlayTime': 0,
+                    'FlatpakAppID': '',
+                    'tags': {}
+                }
+
+            # Opening the file for writing empties it, so only open it once the new content is ready
+            shortcuts_data = vdf.binary_dumps(shortcuts_vdf)
             with open(shortcuts_file, 'wb') as f:
-                if not remove_shortcut:
-                    run_config = ['', '']
-                    if IS_FLATPAK:
-                        run_config = [f'/usr/bin/flatpak', f'run {APP_ID}']
-                    elif exe := subprocess.run(['which', APP_ID], universal_newlines=True, stdout=subprocess.PIPE).stdout.strip():
-                        run_config = [exe, '']
-                    elif exe := os.getenv('APPIMAGE'):
-                        if APP_NAME in exe:
-                            exe = os.path.join(exe, os.pardir, APP_NAME + '*.AppImage')  # remove version from file name
-                        run_config = [exe, '']
-                    else:
-                        return 1
-
-                    sid = str(int(sid) + 1)
-                    shortcuts_vdf.setdefault('shortcuts', {})[sid] = {
-                        'appid': 1621167219,
-                        'AppName': APP_NAME,
-                        'Exe': f'"{run_config[0]}"',
-                        'StartDir': './',
-                        'icon': APP_ICON_FILE,
-                        'ShortcutPath': '',
-                        'LaunchOptions': run_config[1],
-                        'IsHidden': 0,
-                        'AllowDesktopConfig': 1,
-                        'AllowOverlay': 1,
-                        'OpenVR': 0,
-                        'Devkit': 0,
-                        'DevkitGameID': '',
-                        'DevkitOverrideAppID': 0,
-                        'LastPlayTime': 0,
-                        'FlatpakAppID': '',
-                        'tags': {}
-                    }
-
-                f.write(vdf.binary_dumps(shortcuts_vdf))
+                f.write(shortcuts_data)
     except Exception as e:
         print(f'Error: Could not add {APP_NAME} as Steam shortcut:', e)
 
@@ -755,8 +757,11 @@ def write_steam_shortcuts_list(steam_config_folder: str, shortcuts: list[SteamAp
 
         # write shortcuts.vdf
         try:
+            # Serialize before opening the file: opening it for writing empties it, and binary_dumps
+            # raises on values it can't write (e.g. None for a key that was missing in the file)
+            shortcuts_data = vdf.binary_dumps(shortcuts_vdf)
             with open(shortcuts_file, 'wb') as f:
-                f.write(vdf.binary_dumps(shortcuts_vdf))
+                f.write(shortcuts_data)
         except Exception as e:
             print(f'Error: Could not write_steam_shortcuts_list for user {userf}:', e)
 

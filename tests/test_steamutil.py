@@ -1,12 +1,18 @@
 import pytest
 
 import os
+import subprocess
+
+import vdf
 
 from pyfakefs.fake_filesystem import FakeFilesystem
 
 from pupgui2.steamutil import calc_shortcut_app_id, is_valid_steam_install, _iter_steam_appinfo, update_steamapp_info
 from pupgui2.constants import HOME_DIR, POSSIBLE_INSTALL_LOCATIONS
 from pupgui2.datastructures import SteamApp, RuntimeType, SteamDeckCompatEnum
+
+from pupgui2.steamutil import get_steam_shortcuts_list, write_steam_shortcuts_list, install_steam_library_shortcut
+from pupgui2.constants import APP_ICON_FILE
 
 
 KNOWN_STEAM_INSTALL_LOCATIONS: list[dict[str, str]] = [install_location for install_location in POSSIBLE_INSTALL_LOCATIONS if install_location['launcher'] == 'steam']
@@ -77,6 +83,68 @@ def test_calc_shortcut_app_id(shortcut_dict: dict[str, str], expected_appid: int
     result: int = calc_shortcut_app_id(shortcut_dict.get('name', ''), shortcut_dict.get('exe', ''))
 
     assert result == expected_appid
+
+
+def test_install_steam_library_shortcut_no_executable(fs: FakeFilesystem, monkeypatch: pytest.MonkeyPatch) -> None:
+
+    """
+    Given a Steam user with existing shortcuts in shortcuts.vdf,
+    When the ProtonUp-Qt shortcut can't be added because the ProtonUp-Qt executable isn't found,
+    Then it should return 1 (error) and leave shortcuts.vdf unchanged.
+    """
+
+    steam_path: str = os.path.join(HOME_DIR, '.local/share/Steam')
+    install_dir: str = os.path.join(steam_path, 'compatibilitytools.d')
+    shortcuts_file: str = os.path.join(steam_path, 'userdata/12345678/config/shortcuts.vdf')
+
+    shortcuts_data: bytes = vdf.binary_dumps({'shortcuts': {
+        '0': {'appid': -758629442, 'AppName': 'Half-Life 3', 'Exe': '"/games/hl3/hl3.exe"', 'StartDir': '"/games/hl3/"', 'icon': ''},
+    }})
+
+    fs.create_dir(install_dir)
+    fs.create_file(shortcuts_file, contents = shortcuts_data)
+    fs.create_file(APP_ICON_FILE)
+
+    # Not a Flatpak or an AppImage, and 'net.davidotek.pupgui2' is not in PATH (e.g. installed with pip or run with uv)
+    monkeypatch.setattr('pupgui2.steamutil.IS_FLATPAK', False)
+    monkeypatch.delenv('APPIMAGE', raising = False)
+    monkeypatch.setattr('pupgui2.steamutil.subprocess.run', lambda args, **kwargs: subprocess.CompletedProcess(args, 1, stdout = ''))
+
+    result: int = install_steam_library_shortcut(install_dir)
+
+    assert result == 1
+    with open(shortcuts_file, 'rb') as f:
+        assert f.read() == shortcuts_data
+
+
+def test_write_steam_shortcuts_list_unwritable_value(fs: FakeFilesystem) -> None:
+
+    """
+    Given a shortcuts.vdf with a shortcut that has no 'icon' key,
+    When the shortcuts are written back and the missing value (None) can't be written as binary VDF,
+    Then shortcuts.vdf should be left unchanged instead of being emptied.
+    """
+
+    steam_config_folder: str = os.path.join(HOME_DIR, '.local/share/Steam/config')
+    shortcuts_file: str = os.path.join(HOME_DIR, '.local/share/Steam/userdata/12345678/config/shortcuts.vdf')
+
+    shortcuts_data: bytes = vdf.binary_dumps({'shortcuts': {
+        '0': {'appid': -758629442, 'AppName': 'Half-Life 3', 'Exe': '"/games/hl3/hl3.exe"', 'StartDir': '"/games/hl3/"'},
+        '1': {'appid': -416959852, 'AppName': 'Twenty One', 'Exe': '"/games/21/21.exe"', 'StartDir': '"/games/21/"', 'icon': ''},
+    }})
+
+    fs.create_dir(steam_config_folder)
+    fs.create_file(shortcuts_file, contents = shortcuts_data)
+
+    shortcuts: list[SteamApp] = get_steam_shortcuts_list(steam_config_folder, compat_tools = {'0': {'name': 'proton_9'}})
+
+    assert [shortcut.game_name for shortcut in shortcuts] == ['Half-Life 3', 'Twenty One']
+    assert shortcuts[0].shortcut_icon is None
+
+    write_steam_shortcuts_list(steam_config_folder, shortcuts, [])
+
+    with open(shortcuts_file, 'rb') as f:
+        assert f.read() == shortcuts_data
 
 
 @pytest.mark.parametrize(
