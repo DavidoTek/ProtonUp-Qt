@@ -4,6 +4,7 @@ import os
 import pathlib
 import tarfile
 import zipfile
+import zstandard
 from subprocess import CompletedProcess
 from pytest_mock.plugin import MockType
 
@@ -983,3 +984,39 @@ def test_extract_zip_overwrites_existing_files(fs: FakeFilesystem) -> None:
     assert extract_zip(zip_path, extract_path) is True
     with open(os.path.join(extract_path, 'tool/readonly.txt'), 'rb') as f:
         assert f.read() == b'new content'
+
+
+@pytest.mark.parametrize(
+    'member_name', [
+        pytest.param('../outside.txt', id = 'Parent directory entry'),
+        pytest.param('tool/../../outside.txt', id = 'Nested parent directory entry'),
+        pytest.param('/tmp/outside.txt', id = 'Absolute path entry'),
+    ]
+)
+def test_extract_tar_zst_keeps_files_outside_extract_path(fs: FakeFilesystem, member_name: str) -> None:
+
+    """
+    Test that extract_tar_zst does not remove existing files outside extract_path
+    when an archive entry points outside of it.
+    """
+
+    zst_path = '/tmp/test_tool.tar.zst'
+    extract_path = '/tmp/compatibilitytools.d'
+    outside_path = '/tmp/outside.txt'
+    fs.create_dir(extract_path)
+    fs.create_file(outside_path, contents=b'keep')
+
+    tar_data = io.BytesIO()
+    with tarfile.open(fileobj=tar_data, mode='w') as tf:
+        for name in ['tool/readonly.txt', member_name]:
+            info = tarfile.TarInfo(name)
+            info.size = len(b'new content')
+            tf.addfile(info, io.BytesIO(b'new content'))
+
+    with open(zst_path, 'wb') as f:
+        f.write(zstandard.ZstdCompressor().compress(tar_data.getvalue()))
+
+    extract_tar_zst(zst_path, extract_path)
+
+    with open(outside_path, 'rb') as f:
+        assert f.read() == b'keep'
