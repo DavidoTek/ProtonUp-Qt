@@ -1019,6 +1019,8 @@ def extract_tar_zst(zst_path: str, extract_path: str) -> bool:
     if not extract_paths_exist(zst_path, extract_path):
         return False
 
+    real_extract_path: str = os.path.realpath(extract_path)
+
     try:
         with open(zst_path, 'rb') as zf:
             zf_data = zstandard.ZstdDecompressor().stream_reader(zf)
@@ -1027,8 +1029,9 @@ def extract_tar_zst(zst_path: str, extract_path: str) -> bool:
                 # inspecting all members upfront (which would consume the file data).
                 for member in tf:
                     name: str = member.name[2:] if member.name.startswith('./') else member.name
-                    if name not in ('.', '..', ''):
-                        target: str = os.path.join(extract_path, member.name)
+                    target: str = os.path.join(extract_path, member.name)
+                    # Skip entries like '../file' or '/file' so nothing outside extract_path is removed before the tar filter checks them
+                    if name not in ('.', '..', '') and os.path.commonpath([real_extract_path, os.path.realpath(target)]) == real_extract_path:
                         if os.path.lexists(target) and not (os.path.isdir(target) and not os.path.islink(target)):
                             os.remove(target)
                     tf.extract(member, extract_path, **TAR_EXTRACT_FILTER)
