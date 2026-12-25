@@ -85,7 +85,7 @@ class CtInstaller(QObject):
             'version', 'date', 'download', 'size'
         """
 
-        asset_condition = lambda asset: 'native' not in [asset.get('name', ''), asset.get('url', '')]  # 'name' for github asset, 'url' for gitlab asset
+        asset_condition = lambda asset: 'native' not in asset.get('name', '')
         return fetch_project_release_data(self.CT_URL, self.release_format, self.rs, tag=tag, asset_condition=asset_condition)
 
     def is_system_compatible(self):
