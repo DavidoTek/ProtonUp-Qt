@@ -292,8 +292,10 @@ class PupguiGameListDialog(QObject):
                 if compat_tool_bin_path:
                     compat_tool_tooltip += self.tr('\nPath: {compat_tool_bin_path}').format(compat_tool_bin_path=compat_tool_bin_path)
 
-                    compat_tool_folder = os.path.join(compat_tool_bin_path.split(compat_item_text)[0], compat_item_text)  # wine_info name is always "<tool_type> - <tool_folder_name>", compat_text_item is always "<tool_folder_name>" if we have the path
-                    compat_item.setData(Qt.UserRole, lambda path: os.system(f'xdg-open "{compat_tool_folder}"'))
+                    compat_tool_folder = os.path.dirname(compat_tool_bin_path)  # Proton: '<tool_folder>/proton'
+                    if os.path.basename(compat_tool_folder) == 'bin':  # Wine: '<tool_folder>/bin/wine'
+                        compat_tool_folder = os.path.dirname(compat_tool_folder)
+                    compat_item.setData(Qt.UserRole, lambda _, path=compat_tool_folder: subprocess.Popen(['xdg-open', path]))
                 compat_tool_tooltip += self.tr('\nType: {wine_type}').format(wine_type=game.wine_info.get("type", "").capitalize()) if game.wine_info.get('type', '') else ''
                 
                 # Compatibility runner selection
