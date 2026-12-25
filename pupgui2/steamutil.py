@@ -438,11 +438,10 @@ def steam_update_ctool(game: SteamApp, new_ctool=None, steam_config_folder='') -
         d = vdf_safe_load(config_vdf_file)
         c = get_steam_vdf_compat_tool_mapping(d)
 
-        if str(game_id) in c:
-            if new_ctool is None:
-                c.pop(str(game_id))
-            else:
-                c.get(str(game_id))['name'] = str(new_ctool)
+        if new_ctool is None:
+            c.pop(str(game_id), None)
+        elif str(game_id) in c:
+            c.get(str(game_id))['name'] = str(new_ctool)
         else:
             c[str(game_id)] = {"name": str(new_ctool), "config": "", "priority": "250"}
 
@@ -469,11 +468,10 @@ def steam_update_ctools(games: dict[SteamApp, str], steam_config_folder='') -> b
 
         for game, new_ctool in games.items():
             game_id = game.app_id
-            if str(game_id) in c:
-                if new_ctool is None:
-                    c.pop(str(game_id))
-                else:
-                    c.get(str(game_id))['name'] = str(new_ctool)
+            if new_ctool is None:
+                c.pop(str(game_id), None)
+            elif str(game_id) in c:
+                c.get(str(game_id))['name'] = str(new_ctool)
             else:
                 c[str(game_id)] = {"name": str(new_ctool), "config": "", "priority": "250"}
 

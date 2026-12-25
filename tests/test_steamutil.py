@@ -1,10 +1,13 @@
 import pytest
 
 import os
+import pathlib
+
+import vdf
 
 from pyfakefs.fake_filesystem import FakeFilesystem
 
-from pupgui2.steamutil import calc_shortcut_app_id, is_valid_steam_install, _iter_steam_appinfo, update_steamapp_info
+from pupgui2.steamutil import calc_shortcut_app_id, is_valid_steam_install, _iter_steam_appinfo, update_steamapp_info, steam_update_ctool, steam_update_ctools
 from pupgui2.constants import HOME_DIR, POSSIBLE_INSTALL_LOCATIONS
 from pupgui2.datastructures import SteamApp, RuntimeType, SteamDeckCompatEnum
 
@@ -196,6 +199,33 @@ def test_is_valid_steam_install_no_vdfs(fs: FakeFilesystem, path: str, should_fo
     result: bool = is_valid_steam_install(path)
 
     assert not result
+
+
+def test_steam_update_ctool_reset(tmp_path: pathlib.Path) -> None:
+
+    """
+    Given a config.vdf where only some games have their own compatibility tool,
+    When the compatibility tool of a game is reset (None),
+    Then the game should have no entry in config.vdf, whether it had one before or not.
+    """
+
+    config_vdf_file: pathlib.Path = tmp_path / 'config.vdf'
+
+    def config_vdf(mapping: dict[str, dict[str, str]]) -> dict:
+        return {'InstallConfigStore': {'Software': {'Valve': {'Steam': {'CompatToolMapping': mapping}}}}}
+
+    proton_9: dict[str, str] = {'name': 'proton_9', 'config': '', 'priority': '250'}
+    config_vdf_file.write_text(vdf.dumps(config_vdf({'480': proton_9, '620': proton_9})))
+
+    game_with_ctool, game_without_ctool = SteamApp(), SteamApp()
+    game_with_ctool.app_id = 480
+    game_without_ctool.app_id = 730
+
+    assert steam_update_ctool(game_without_ctool, None, str(tmp_path))
+    assert vdf.loads(config_vdf_file.read_text()) == config_vdf({'480': proton_9, '620': proton_9})
+
+    assert steam_update_ctools({game_with_ctool: None, game_without_ctool: None}, str(tmp_path))
+    assert vdf.loads(config_vdf_file.read_text()) == config_vdf({'620': proton_9})
 
 
 @pytest.mark.parametrize('appinfo_format', APPINFO_FORMATS)
