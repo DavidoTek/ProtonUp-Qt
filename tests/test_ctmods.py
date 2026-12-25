@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from pytest_mock import MockerFixture
+from responses import RequestsMock
 
 from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -89,3 +90,22 @@ def test_get_tool_checksum_mismatch(ctmod_name: str, get_data_attr: str, tmp_pat
     assert len(message_boxes) == 1
     assert message_boxes[0][2] == QMessageBox.Icon.Warning
     assert 'Proton-1.tar.gz' in message_boxes[0][1]
+
+
+def test_dxvk_skips_native_archive(responses: RequestsMock, qapp: QApplication) -> None:
+    """
+    Test that DXVK downloads the Windows build when the release also has a dxvk-native archive.
+    """
+    ctmod = importlib.import_module('pupgui2.resources.ctmods.ctmod_z0dxvk')
+    installer = ctmod.CtInstaller(DummyMainWindow({}))
+
+    download_url = 'https://github.com/doitsujin/dxvk/releases/download/v3.1.1'
+    responses.get(f'{installer.CT_URL}/tags/v3.1.1', json={
+        'tag_name': 'v3.1.1',
+        'published_at': '2026-09-15T12:00:00Z',
+        'assets': [{'name': name, 'browser_download_url': f'{download_url}/{name}', 'size': 1} for name in ('dxvk-3.1.1.tar.gz', 'dxvk-native-3.1.1-steamrt-sniper.tar.gz')],
+    })
+
+    data, _ = installer._CtInstaller__get_data('v3.1.1', '/tmp/lutris/runners/wine/')
+
+    assert data['download'] == f'{download_url}/dxvk-3.1.1.tar.gz'
