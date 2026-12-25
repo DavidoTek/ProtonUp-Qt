@@ -45,7 +45,8 @@ class InstallWineThread(QThread):
     def run(self):
         while True:
             self.buffer_mutex.lock()
-            self.buffer_not_empty.wait(self.buffer_mutex)
+            while not self.main_window.pending_downloads:
+                self.buffer_not_empty.wait(self.buffer_mutex)
             self.buffer_mutex.unlock()
 
             compat_tool = self.main_window.pending_downloads[0]
