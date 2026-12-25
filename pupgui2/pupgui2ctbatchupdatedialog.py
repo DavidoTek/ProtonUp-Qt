@@ -17,7 +17,7 @@ class PupguiCtBatchUpdateDialog(QObject):
         self.games = games
         self.steam_config_folder = steam_config_folder
 
-        self.ctools = sort_compatibility_tool_names(list_installed_ctools(install_directory()), reverse=True)
+        self.ctools = sort_compatibility_tool_names(list_installed_ctools(install_directory(), without_version=True), reverse=True)
 
         self.load_ui()
         self.setup_ui(current_ctool_name)
@@ -31,7 +31,7 @@ class PupguiCtBatchUpdateDialog(QObject):
     def setup_ui(self, current_ctool_name: str) -> None:
         # Doing ctool checks here instead of before showing the batch update button on ctinfo dialog covers case where
         # compatibility tool may have been available but then was removed (maybe manually?) -- Is potentially just more robust
-        combobox_ctools = [ctool for ctool in self.ctools if 'proton' in ctool.lower() and current_ctool_name not in ctool]
+        combobox_ctools = [ctool for ctool in self.ctools if 'proton' in ctool.lower() and ctool != current_ctool_name]
         self.ui.comboNewCtool.addItems(combobox_ctools)
         self.ui.oldVersionText.setText(f' {current_ctool_name}')
 
