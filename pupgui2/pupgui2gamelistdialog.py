@@ -21,7 +21,7 @@ from pupgui2.steamutil import get_protondb_status
 from pupgui2.heroicutil import get_heroic_game_list, get_heroic_ctool_list, is_heroic_launcher, heroic_update_ctool
 from pupgui2.epicutil import get_epic_game_list, is_epic_launcher, get_epic_dir_from_install_dir
 from pupgui2.util import list_installed_ctools, sort_compatibility_tool_names, open_webbrowser_thread
-from pupgui2.util import get_install_location_from_directory_name, get_random_game_name
+from pupgui2.util import get_install_location_from_directory_name, get_random_game_name, config_gamelist_sort
 
 
 class PupguiGameListDialog(QObject):
@@ -51,6 +51,16 @@ class PupguiGameListDialog(QObject):
         self.ui = QUiLoader().load(ui_file.device())
 
     def setup_ui(self):
+        # Preserve the launcher's original row order so the clearable header
+        # can restore it without refetching game data or replacing cell widgets.
+        table = self.ui.tableGames
+        header = table.horizontalHeader()
+        self._original_order_column = table.columnCount()
+        header.setSortIndicator(-1, Qt.AscendingOrder)
+        table.setColumnCount(self._original_order_column + 1)
+        table.setColumnHidden(self._original_order_column, True)
+        header.setSortIndicatorClearable(True)
+
         with self.gamelist_sorting_suspended():
             if self.launcher == 'steam':
                 self.setup_steam_list_ui()
@@ -60,6 +70,14 @@ class PupguiGameListDialog(QObject):
                 self.setup_heroic_list_ui()
             elif is_epic_launcher(self.launcher):
                 self.setup_epic_list_ui()
+
+        # The same column index can mean different things for different launchers.
+        sorting = config_gamelist_sort(self.launcher) if self.launcher else None
+        if sorting is not None:
+            column, order = sorting
+            if self.is_gamelist_sort_column(column):
+                header.setSortIndicator(column, Qt.AscendingOrder if order == 0 else Qt.DescendingOrder)
+        header.sortIndicatorChanged.connect(self.gamelist_sort_changed)
 
         self.ui.btnShortcutEditor.setVisible(self.launcher == 'steam')
 
@@ -419,6 +437,21 @@ class PupguiGameListDialog(QObject):
         self.ui.close()
         PupguiShortcutDialog(self.install_loc.get('vdf_dir'), self.game_property_changed, self.ui)
 
+    def is_gamelist_sort_column(self, column):
+        return 0 <= column < self._original_order_column and not self.ui.tableGames.isColumnHidden(column)
+
+    def gamelist_sort_changed(self, column, order):
+        if column == -1:
+            # QTableWidget has no natural unsort operation. Sort its model by
+            # the hidden insertion index, leaving the header indicator cleared.
+            self.ui.tableGames.model().sort(self._original_order_column, Qt.AscendingOrder)
+            order = Qt.AscendingOrder
+            self.search_gamelist_games(self.ui.searchBox.text() if self.ui.searchBox.isVisible() else '')
+        elif not self.is_gamelist_sort_column(column):
+            return
+        if self.launcher:
+            config_gamelist_sort(self.launcher, (column, 0 if order == Qt.AscendingOrder else 1))
+
     @contextmanager
     def gamelist_sorting_suspended(self):
         """ Disable Qt sorting of the gamelist and empty it while it is filled from scratch. Sorting is restored even if loading fails """
@@ -432,6 +465,11 @@ class PupguiGameListDialog(QObject):
         try:
             yield
         finally:
+            # Store an integer sort key while sorting is still disabled.
+            for row in range(gamelist.rowCount()):
+                item = QTableWidgetItem()
+                item.setData(Qt.DisplayRole, row)
+                gamelist.setItem(row, self._original_order_column, item)
             gamelist.setSortingEnabled(is_sorted)  # Qt re-applies the sort currently shown in the header
 
     def search_gamelist_games(self, text):

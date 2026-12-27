@@ -243,6 +243,25 @@ def config_gitlab_access_token(gitlab_token=None) -> str:
     return read_update_config_value('gitlab_api_token', gitlab_token, section='pupgui2') or ""
 
 
+def config_gamelist_sort(launcher: str, sorting: tuple[int, int] | None = None, config_file: str = CONFIG_FILE) -> tuple[int, int] | None:
+    """Read or store a game-list column and order for the selected launcher.
+
+    Column -1 means the launcher's original order. Order is 0 (ascending)
+    or 1 (descending). Invalid or missing preferences leave the default intact.
+    """
+    value = None if sorting is None else f'{sorting[0]},{sorting[1]}'
+    try:
+        stored = read_update_config_value(launcher, value, section='gamelist_sort', config_file=config_file)
+        if stored is None:
+            return None
+        column, order = map(int, stored.split(','))
+    except (ValueError, ConfigParserError):
+        return None
+    if column < -1 or order not in (0, 1):
+        return None
+    return column, order
+
+
 def config_window_geometry(window_name: str, geometry: dict[str, int | bool] | None = None, config_file: str = CONFIG_FILE) -> dict[str, int | bool]:
     """
     Read/update the saved size, position and maximized state of a window.
