@@ -10,6 +10,7 @@ import zipfile
 import tarfile
 import pkgutil
 import random
+import re
 
 import zstandard
 
@@ -467,34 +468,22 @@ def remove_ctool(ver: str, install_dir: str) -> bool:
 
 def sort_compatibility_tool_names(unsorted: list[str], reverse=False) -> list[str]:
     """
-    Sort the list of compatibility tools: First sort alphabetically using sorted() then sort by Proton version
+    Sort the list of compatibility tools: other tools first, then Proton-<version>, then GE-Proton and SteamTinkerLaunch
+    The numbers in the names are compared as numbers, e.g. GE-Proton9-27, GE-Proton10-3, GE-Proton10-14
     Return Type: list[str]
     """
-    unsorted = sorted(unsorted)
-    # A list, not a dict keyed by sort key: names can share a key (e.g. Proton-6.21-GE-1 and -2); the stable sort keeps those alphabetical
-    ver_keys = []
-    for i, ver in enumerate(unsorted, start=1):
-        if ver.startswith('GE-Proton'):
-            ver_keys.append((100+i, ver))
-        elif 'SteamTinkerLaunch' in ver:
-            ver_keys.append((100+i, ver))
-        elif 'Proton-' in ver:
-            try:
-                ver_string = ver.split('-')[1]
-                ver_major = int(ver_string.split('.')[0])
-                ver_minor = int(ver_string.split('.')[1])
-                ver_keys.append((ver_major * 10 + ver_minor, ver))
-            except:
-                ver_keys.append((i, ver))
+    def sort_key(ver: str) -> tuple[int, list[str | int], str]:
+        if ver.startswith('GE-Proton') or 'SteamTinkerLaunch' in ver:
+            group = 2
+        elif re.search(r'Proton-\d', ver):
+            group = 1
         else:
-            ver_keys.append((i, ver))
+            group = 0
+        # re.split with a group alternates text and digits, so text is never compared with a number
+        parts = [int(part) if part.isdecimal() else part for part in re.split(r'(\d+)', ver)]
+        return group, parts, ver
 
-    sorted_vers = [ver for _, ver in sorted(ver_keys, key=lambda k: k[0])]
-
-    if reverse:
-        sorted_vers.reverse()
-
-    return sorted_vers
+    return sorted(unsorted, key=sort_key, reverse=reverse)
 
 
 def open_webbrowser_thread(url: str) -> None:

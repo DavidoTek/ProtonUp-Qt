@@ -439,6 +439,21 @@ def test_compat_tool_available(compat_tool_name: str, ctobjs: list[dict[str, str
             ['Proton-5.11-GE-1', 'Proton-6.1-GE-2'],
             id = 'Different Proton versions with the same sort key'
         ),
+        pytest.param(
+            ['GE-Proton10-14', 'GE-Proton9-27', 'GE-Proton10-3', 'GE-Proton8-32'],
+            ['GE-Proton8-32', 'GE-Proton9-27', 'GE-Proton10-3', 'GE-Proton10-14'],
+            id = 'GE-Proton versions with a different number of digits'
+        ),
+        pytest.param(
+            ['Proton-7.3-GE-1', 'GE-Proton7-1', 'Proton-7.55-GE-1', 'Proton-6.21-GE-1', 'Proton-7.0rc3-GE-1'],
+            ['Proton-6.21-GE-1', 'Proton-7.0rc3-GE-1', 'Proton-7.3-GE-1', 'Proton-7.55-GE-1', 'GE-Proton7-1'],
+            id = 'Proton versions with a high minor version'
+        ),
+        pytest.param(
+            ['proton-cachyos-10.0-20260101-slr', 'lutris-GE-Proton8-26-x86_64', 'proton-cachyos-9.0-20250101-slr', 'lutris-GE-Proton8-9-x86_64'],
+            ['lutris-GE-Proton8-9-x86_64', 'lutris-GE-Proton8-26-x86_64', 'proton-cachyos-9.0-20250101-slr', 'proton-cachyos-10.0-20260101-slr'],
+            id = 'Other tools with a version'
+        ),
     ]
 )
 def test_sort_compatibility_tool_names(unsorted: list[str], expected: list[str]) -> None:
