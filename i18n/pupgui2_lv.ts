@@ -279,7 +279,7 @@ Tomēr atcelt un iziet?</translation>
         <location filename="../pupgui2/resources/ui/pupgui2_ctbatchupdatedialog.ui" line="20"/>
         <location filename="../pupgui2/resources/ui/pupgui2_ctbatchupdatedialog.ui" line="105"/>
         <source>Batch Update</source>
-        <translation>Grupveida atjaunināšana</translation>
+        <translation>Pakešatjaunināšana</translation>
     </message>
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctbatchupdatedialog.ui" line="29"/>
@@ -483,7 +483,7 @@ Lai saīsni noņemtu, atveriet Steam un izvēlieties &quot;remove non-Steam game
     <message>
         <location filename="../pupgui2/resources/ui/pupgui2_ctinfodialog.ui" line="264"/>
         <source>Batch Update</source>
-        <translation>Grupveida atjaunināšana</translation>
+        <translation>Pakešatjaunināšana</translation>
     </message>
     <message>
         <source>Batch update</source>
